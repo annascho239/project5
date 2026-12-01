@@ -225,7 +225,7 @@
       record("the three groups hold exactly the constellations the sky engine and the playability rule say they should",
         JSON.stringify(groupIds("group-play")) === JSON.stringify(expectPlay) && JSON.stringify(groupIds("group-learn")) === JSON.stringify(expectLearn) && JSON.stringify(groupIds("group-partial")) === JSON.stringify(expectPartial),
         `play ${expectPlay.length}, learn-only ${expectLearn.length}, partly up ${expectPartial.length}`);
-      record("the counts line says the same as the groups", text("#explore-counts") === `${expectPlay.length} to play, ${expectLearn.length} more to learn about, and ${expectPartial.length} partly above the horizon.`, text("#explore-counts"));
+      record("the counts line says the same as the groups", text("#explore-counts") === `0 of ${expectPlay.length + expectLearn.length + expectPartial.length} discovered. ${expectPlay.length} to play, ${expectLearn.length} more to learn about, and ${expectPartial.length} partly above the horizon.`, text("#explore-counts"));
       const cas = cardFor("Cas", "play"), orionPlay = cardFor("Ori", "play"), orionLearn = cardFor("Ori", "learn");
       record("Cassiopeia offers Play and Learn; Orion offers Learn only, with the reason it cannot be played",
         !!cas && !!cardFor("Cas", "learn") && !orionPlay && !!orionLearn && /Too many stars/.test(orionLearn.closest(".constellation-card").textContent), orionLearn.closest(".constellation-card").textContent.replace(/\s+/g, " ").trim().slice(0, 120));
@@ -248,9 +248,14 @@
       record("Orion cannot be played from Learn, and the magnitude note and credits are shown", $("#learn-play").hidden && /smaller numbers are brighter/.test(text(".learn-note")) && /vendor\/THIRD_PARTY\.md/.test($(".site-footer a[href$='THIRD_PARTY.md']").getAttribute("href")));
       $("#learn-back").click();
       record("Back to constellations returns to the list with focus on the Learn button that opened it", shown().join() === "explore" && doc.activeElement === cardFor("Ori", "learn"), `focus: ${doc.activeElement.getAttribute("aria-label")}`);
+      const totalInSky = expectPlay.length + expectLearn.length + expectPartial.length;
+      record("opening Learn on Orion, which cannot be played, makes it discovered: its card says so and the count goes up",
+        /✓ Discovered: learned about/.test(cardFor("Ori", "learn").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`1 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
       cardFor("Cas", "learn").click();
       record("a playable constellation's Learn screen offers Play this constellation", shown().join() === "learn" && !$("#learn-play").hidden && $("#learn-play").getAttribute("aria-label") === "Play Cassiopeia");
       $("#learn-back-top").click();
+      record("a playable constellation that has only been learned about says to play it, and is not yet counted as discovered",
+        /✓ Learned about\. Play it to discover it\./.test(cardFor("Cas", "play").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`1 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
 
       // ===== Play =====
       cardFor("Cas", "play").click();
@@ -269,14 +274,21 @@
       $("#win-panel button[data-action='back']").click();
       await sleep(100);
       const casCard = cardFor("Cas", "play").closest(".constellation-card");
-      record("back on the list, Cassiopeia is marked filled with its launch count, its button now says Play again, and focus returns to it",
-        shown().join() === "explore" && /✓ Filled in \d+ launch/.test(casCard.textContent) && cardFor("Cas", "play").textContent.trim() === "Play again" && doc.activeElement === cardFor("Cas", "play") && $$("#board").length === 0,
+      record("back on the list, Cassiopeia is marked discovered with its launch count, the count line goes up, its button now says Play again, and focus returns to it",
+        shown().join() === "explore" && /✓ Discovered: played in \d+ launch(es)? and learned about/.test(casCard.textContent) && text("#explore-counts").startsWith(`2 of ${totalInSky} discovered.`) && cardFor("Cas", "play").textContent.trim() === "Play again" && doc.activeElement === cardFor("Cas", "play") && $$("#board").length === 0,
         `${casCard.textContent.replace(/\s+/g, " ").trim().slice(0, 90)}; boards left: ${$$("#board").length}`);
 
       cardFor("UMi", "play").click();
       await sleep(150);
       record("the 'instant results' choice carries over to the next constellation", $("#instant-toggle").checked === true);
-      doc.querySelector("#win-panel").hidden = true;
+      for (const aim of winPlan(buildPlayableLevel("UMi", catalog))) shoot(aim);
+      await sleep(100);
+      $("#win-panel button[data-action='back']").click();
+      await sleep(100);
+      record("a playable constellation that has only been played says to learn about it, and is not yet counted as discovered",
+        /✓ Played in \d+ launch(es)?\. Learn about it to discover it\./.test(cardFor("UMi", "play").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`2 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
+      cardFor("UMi", "play").click();
+      await sleep(100);
       $("#view-play [data-action='back']").click();
       record("another constellation, once left, leaves no game behind", shown().join() === "explore" && $$("#board").length === 0);
 
@@ -289,8 +301,8 @@
       submit(); await waitFor(() => shown().join() === "explore", 10000); await sleep(100);
       const lateSky = visibleConstellations(catalog.lines, chicago, new Date("2025-01-01T09:00:00Z")).filter((s) => s.status !== "none"); // 3 AM on Jan 1 (CST)
       const lateFullPlay = lateSky.filter((s) => s.status === "full" && quickAssess(s.id, catalog).playable).map((s) => s.id).sort();
-      record("exploring again at 3 AM gives the 3 AM sky, while Cassiopeia stays marked filled",
-        JSON.stringify(groupIds("group-play")) === JSON.stringify(lateFullPlay) && JSON.stringify(lateFullPlay) !== JSON.stringify(expectPlay) && /✓ Filled in/.test(cardFor("Cas", "play").closest(".constellation-card").textContent),
+      record("exploring again at 3 AM gives the 3 AM sky, while Cassiopeia stays discovered",
+        JSON.stringify(groupIds("group-play")) === JSON.stringify(lateFullPlay) && JSON.stringify(lateFullPlay) !== JSON.stringify(expectPlay) && /✓ Discovered/.test(cardFor("Cas", "play").closest(".constellation-card").textContent),
         `${lateFullPlay.length} playable at 3 AM versus ${expectPlay.length} at 9 PM`);
       type("#local-time", "21:00");
 

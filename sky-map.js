@@ -3,7 +3,7 @@
 // The maths is in sky-projection.js (tested). This file draws and handles input.
 //
 // Non-colour cues: playable constellations have solid lines and a ▶ in their label; learn-only ones have
-// dashed lines; filled ones are gold with a ✓. The card list on the same page is the accessible alternative,
+// dashed lines; gold ones are played (or learned, when they cannot be played), ✓ marks learned, and discovered ones glow. The card list on the same page is the accessible alternative,
 // and the arrow keys, + and -, [ and ] work on the map itself.
 
 import { constellationStars, greenwichSiderealDegrees } from "./sky-engine.js";
@@ -41,9 +41,10 @@ const plural = (count, word, many = `${word}s`) => `${count} ${count === 1 ? wor
 
 const TEMPLATE = `
   <p id="sky-legend" class="sky-legend">
-    <span class="legend-item"><span class="legend-line legend-playable" aria-hidden="true"></span>▶ solid lines: you can play it</span>
+    <span class="legend-item"><span class="legend-line legend-playable" aria-hidden="true"></span>▶ solid: playable</span>
     <span class="legend-item"><span class="legend-line legend-learn" aria-hidden="true"></span>dashed: learn only</span>
-    <span class="legend-item"><span class="legend-line legend-filled" aria-hidden="true"></span>✓ gold: filled</span>
+    <span class="legend-item"><span class="legend-line legend-filled" aria-hidden="true"></span>gold: played or learned</span>
+    <span class="legend-item">✓ learned · glow: discovered</span>
   </p>
   <div class="sky-stage">
     <canvas id="sky-canvas" tabindex="0" role="img" aria-label="Sky map" aria-describedby="sky-legend sky-keys"></canvas>
@@ -68,7 +69,8 @@ const TEMPLATE = `
 // options: {
 //   lines     Map of constellation id to its polylines of [right ascension, declination]
 //   stars     rows of [hip, right ascension, declination, magnitude]
-//   describe  (id) => { english, latin, status, starCount, starsAbove, playable, difficulty, positionText, reason, best }
+//   describe  (id) => { english, latin, status, starCount, starsAbove, playable, difficulty, positionText, reason, best,
+//             played, learned, discovered, goldLine, note }
 //   onAction  (id, "play" | "learn") => void
 // }
 export function mountSkyMap(root, options) {
@@ -201,7 +203,8 @@ export function mountSkyMap(root, options) {
 
   function styleFor(entry, state) {
     if (entry.id === selectedId) return { color: COLORS.selected, width: 3.2, dash: [], glow: 10 };
-    if (state.best != null) return { color: COLORS.filled, width: 2.6, dash: [], glow: 5 };
+    if (state.discovered) return { color: COLORS.filled, width: 3.2, dash: [], glow: 14 };
+    if (state.goldLine) return { color: COLORS.filled, width: 2.6, dash: [], glow: 5 };
     if (state.playable) return { color: COLORS.playable, width: 2.1, dash: [], glow: 0 };
     return { color: COLORS.line, width: 1.3, dash: [5, 4], glow: 0 };
   }
@@ -281,7 +284,7 @@ export function mountSkyMap(root, options) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const placed = [];
-    const priority = (entry) => (entry.id === selectedId ? 0 : states.get(entry.id).best != null ? 1 : states.get(entry.id).playable ? 2 : 3);
+    const priority = (entry) => (entry.id === selectedId ? 0 : states.get(entry.id).goldLine || states.get(entry.id).learned ? 1 : states.get(entry.id).playable ? 2 : 3);
     for (const entry of [...sky.entries].sort((a, b) => priority(a) - priority(b))) {
       const state = states.get(entry.id);
       const point = projector.project(entry.anchor);
@@ -291,7 +294,7 @@ export function mountSkyMap(root, options) {
         const span = segments.reduce((widest, [x1, y1, x2, y2]) => Math.max(widest, Math.hypot(x2 - x1, y2 - y1)), 0) * Math.sqrt(Math.max(1, segments.length));
         if (span < SMALL_FIGURE_PIXELS) continue;
       }
-      const prefix = state.best != null ? "✓ " : state.playable ? "▶ " : "";
+      const prefix = state.learned ? "✓ " : state.playable ? "▶ " : "";
       const text = `${prefix}${state.english}`;
       ctx.font = `${entry.id === selectedId ? 700 : 600} ${entry.id === selectedId ? 14 : 12}px ui-sans-serif, -apple-system, "Segoe UI", sans-serif`;
       const width = ctx.measureText(text).width + 8;
@@ -301,7 +304,7 @@ export function mountSkyMap(root, options) {
       const box = [x - width / 2, y - 9, x + width / 2, y + 9];
       if (priority(entry) > 0 && placed.some((other) => box[0] < other[2] && box[2] > other[0] && box[1] < other[3] && box[3] > other[1])) continue;
       placed.push(box);
-      ctx.fillStyle = state.best != null ? COLORS.filled : COLORS.label;
+      ctx.fillStyle = state.goldLine ? COLORS.filled : COLORS.label;
       haloText(ctx, text, x, y);
     }
 
@@ -343,7 +346,7 @@ export function mountSkyMap(root, options) {
       `<span class="chip">${escapeText(state.positionText)}</span>`,
     ].join("");
     let note = "";
-    if (state.best != null) note = `<p class="card-note card-done">✓ Filled in ${plural(state.best, "launch", "launches")}</p>`;
+    if (state.note) note = `<p class="card-note card-done">${escapeText(state.note)}</p>`;
     else if (state.status === "partial") note = '<p class="card-note">Only part of it was above the horizon, so you can learn about it but not play it.</p>';
     else if (!state.playable) note = `<p class="card-note">${escapeText(state.reason)}</p>`;
 
@@ -358,7 +361,7 @@ export function mountSkyMap(root, options) {
       <p class="card-meta">${chips}</p>
       ${note}
       <div class="card-actions">
-        ${state.playable ? `<button class="button button-primary" type="button" data-action="play" aria-label="Play ${escapeText(state.english)}">${state.best != null ? "Play again" : "Play"}</button>` : ""}
+        ${state.playable ? `<button class="button button-primary" type="button" data-action="play" aria-label="Play ${escapeText(state.english)}">${state.played ? "Play again" : "Play"}</button>` : ""}
         <button class="button" type="button" data-action="learn" aria-label="Learn about ${escapeText(state.english)}">Learn</button>
       </div>`;
     sheet.hidden = false;

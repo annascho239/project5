@@ -42,6 +42,7 @@ const session = {
   sky: [], // constellations at least partly above the horizon then
   assessments: new Map(), // id → playability verdict (a property of the constellation, never of the sky)
   bests: new Map(), // id → fewest launches that filled it this session
+  learned: new Set(), // ids whose Learn screen has been opened this session
   instant: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   mode: "map", // how "Your sky" is shown: "map" or "list"
 };
@@ -97,6 +98,7 @@ function show(view, id = null, { push = true } = {}) {
     renderExplore();
     focusAfterReturn(previous);
   } else if (view === "learn") {
+    session.learned.add(id); // opening Learn counts as learning, for now
     renderLearn(id);
     $("#learn-heading").focus({ preventScroll: true });
   } else if (view === "play") mountPlay(id);
@@ -130,9 +132,31 @@ function positionText(entry) {
   return `about ${Math.round(entry.center.altitude)}° up, ${compassName(entry.center.azimuth)}`;
 }
 
+// What the player has done with a constellation. Playable ones need both steps to be discovered; the rest
+// can only be learned about, so learning is enough.
+function progressFor(id, playable) {
+  const best = session.bests.get(id) ?? null;
+  const learned = session.learned.has(id);
+  const played = best != null;
+  return { best, played, learned, discovered: playable ? played && learned : learned, goldLine: playable ? played : learned };
+}
+
+// The note on a card or sheet that says how far along a constellation is.
+function progressNote({ playable, best, played, learned, discovered }) {
+  if (discovered) {
+    return playable
+      ? `✓ Discovered: played in ${plural(best, "launch", "launches")} and learned about`
+      : "✓ Discovered: learned about";
+  }
+  if (played) return `✓ Played in ${plural(best, "launch", "launches")}. Learn about it to discover it.`;
+  if (learned) return "✓ Learned about. Play it to discover it.";
+  return "";
+}
+
 function cardMarkup(entry, kind) {
   const { id, english, latin, assessment } = entry;
-  const best = session.bests.get(id);
+  const progress = progressFor(id, kind === "play");
+  const best = progress.best;
   const sub = english !== latin ? `<p class="card-sub">${escapeText(latin)}</p>` : "";
   const chips = [
     `<span class="chip">${plural(entry.starCount, "star")}</span>`,
@@ -140,7 +164,7 @@ function cardMarkup(entry, kind) {
     `<span class="chip">${escapeText(positionText(entry))}</span>`,
   ].join("");
   let note = "";
-  if (best != null) note = `<p class="card-note card-done">✓ Filled in ${plural(best, "launch", "launches")}</p>`;
+  if (progress.played || progress.learned) note = `<p class="card-note card-done">${escapeText(progressNote({ playable: kind === "play", ...progress }))}</p>`;
   else if (kind === "learn") note = `<p class="card-note">${escapeText(assessment.reason)}</p>`;
   else if (kind === "partial") note = '<p class="card-note">Only part of it was above the horizon, so you can learn about it but not play it.</p>';
 
@@ -187,8 +211,9 @@ function renderExplore() {
 
   $("#explore-summary").textContent =
     `${memory.place.label}, ${moment.dateText} at ${moment.timeText} (${moment.zoneText}). These constellations were above the horizon at that moment.`;
+  const discovered = inView.filter((e) => progressFor(e.id, e.status === "full" && e.assessment.playable).discovered).length;
   $("#explore-counts").textContent =
-    `${play.length} to play, ${learnFull.length} more to learn about, and ${partial.length} partly above the horizon.`;
+    `${discovered} of ${inView.length} discovered. ${play.length} to play, ${learnFull.length} more to learn about, and ${partial.length} partly above the horizon.`;
   if (skyMap) skyMap.refresh();
   $("#explore-groups").innerHTML = [
     groupMarkup({
@@ -222,16 +247,18 @@ function describeForMap(id) {
   const entry = skyById.get(id);
   const { english, latin } = names(id);
   const assessment = assess(id);
+  const playable = entry.status === "full" && assessment.playable;
   return {
     english,
     latin,
     status: entry.status,
     starCount: entry.starCount,
-    playable: entry.status === "full" && assessment.playable,
+    playable,
     difficulty: assessment.difficulty,
     positionText: positionText(entry),
     reason: assessment.reason,
-    best: session.bests.get(id) ?? null,
+    ...progressFor(id, playable),
+    note: progressNote({ playable, ...progressFor(id, playable) }),
   };
 }
 
