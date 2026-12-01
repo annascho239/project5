@@ -88,7 +88,11 @@ export function mountSkyMap(root, options) {
   /* ---------- Sky data for one place and moment ---------- */
 
   function defaultView() {
-    return { azimuth: sky.observer && sky.observer.latitude < 0 ? 0 : 180, altitude: 35, fov: 100 };
+    // On a wide window the shorter side is the height, so look a little higher to leave less empty ground.
+    // (The map may still be hidden when the sky is set, so fall back to the window's shape.)
+    const shown = canvas.clientHeight > 0;
+    const wide = (shown ? canvas.clientWidth / canvas.clientHeight : window.innerWidth / window.innerHeight) > 1.3;
+    return { azimuth: sky.observer && sky.observer.latitude < 0 ? 0 : 180, altitude: wide ? 42 : 35, fov: 100 };
   }
 
   // entries: [{ id, status }] for constellations at least partly above the horizon.
