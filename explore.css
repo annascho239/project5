@@ -739,3 +739,39 @@
     transform: none;
   }
 }
+
+/* ---------- Full screen map ---------- */
+
+body.sky-full {
+  overflow: hidden;
+}
+
+.sky-map.is-full {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: #05061a;
+}
+
+.sky-map.is-full .sky-legend,
+.sky-map.is-full .sky-compass {
+  margin: 0;
+}
+
+.sky-map.is-full .sky-stage {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  border-radius: 0.9rem;
+}
+
+@media (min-width: 62rem) and (min-height: 38rem) {
+  /* The header lines up with the wide Your sky page. */
+  .site-header {
+    width: min(100% - 3rem, 110rem);
+  }
+}

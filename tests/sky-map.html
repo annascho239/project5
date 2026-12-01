@@ -385,6 +385,23 @@
         `scrollWidth ${doc.documentElement.scrollWidth}, map ${Math.round(canvas().getBoundingClientRect().width)}×${Math.round(canvas().getBoundingClientRect().height)}`);
       frame.width = 393; await sleep(300);
 
+      // ===== Full screen =====
+      const panel = $("#sky-map-panel");
+      const fullButton = $("[data-fullscreen]");
+      fullButton.click(); await sleep(300);
+      const stageBox = $(".sky-stage").getBoundingClientRect();
+      record("the Full screen button makes the map cover the window and says so",
+        panel.classList.contains("is-full") && doc.body.classList.contains("sky-full") && fullButton.getAttribute("aria-pressed") === "true" && fullButton.getAttribute("aria-label") === "Exit full screen"
+          && stageBox.width >= win.innerWidth - 30 && stageBox.height > win.innerHeight * 0.6 && /Full screen/.test(text("#sky-live")),
+        `stage ${Math.round(stageBox.width)}×${Math.round(stageBox.height)} in ${win.innerWidth}×${win.innerHeight}`);
+      canvas().dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); await sleep(200);
+      record("Escape leaves full screen and releases the page",
+        !panel.classList.contains("is-full") && !doc.body.classList.contains("sky-full") && fullButton.getAttribute("aria-pressed") === "false" && fullButton.getAttribute("aria-label") === "Full screen");
+      canvas().dispatchEvent(new win.KeyboardEvent("keydown", { key: "f", bubbles: true, cancelable: true })); await sleep(200);
+      const enteredByKey = panel.classList.contains("is-full");
+      fullButton.click(); await sleep(200);
+      record("the F key enters full screen and the button leaves it", enteredByKey && !panel.classList.contains("is-full"));
+
       // ===== Accessibility basics =====
       record("the map canvas can be reached by keyboard and has a name and a description",
         canvas().tabIndex === 0 && /Sky map: \d+ constellations? above the horizon/.test(canvas().getAttribute("aria-label")) && !!canvas().getAttribute("aria-describedby") && /Arrow keys look around/.test(text("#sky-keys")), canvas().getAttribute("aria-label"));

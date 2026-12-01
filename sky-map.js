@@ -51,6 +51,7 @@ const TEMPLATE = `
       <button type="button" class="sky-button" data-zoom="in" aria-label="Zoom in">+</button>
       <button type="button" class="sky-button" data-zoom="out" aria-label="Zoom out">−</button>
       <button type="button" class="sky-button" data-reset aria-label="Reset the view">⟲</button>
+      <button type="button" class="sky-button" data-fullscreen aria-label="Full screen" aria-pressed="false">⛶</button>
     </div>
     <div id="sky-sheet" class="sky-sheet" role="region" aria-label="Selected constellation" hidden></div>
   </div>
@@ -372,7 +373,10 @@ export function mountSkyMap(root, options) {
   sheet.addEventListener("click", (event) => {
     if (event.target.closest("[data-close]")) { select(null); canvas.focus({ preventScroll: true }); return; }
     const button = event.target.closest("button[data-action]");
-    if (button && selectedId) options.onAction(selectedId, button.dataset.action);
+    if (button && selectedId) {
+      setFullScreen(false); // the play and learn screens are separate pages, so leave full screen first
+      options.onAction(selectedId, button.dataset.action);
+    }
   });
 
   // Which constellation's lines are within reach of a tap at (x, y)? Only the part of a figure that is on
@@ -486,6 +490,8 @@ export function mountSkyMap(root, options) {
     else if (event.key === "]") step(1);
     else if (event.key === "[") step(-1);
     else if (event.key === "Escape" && selectedId) select(null);
+    else if (event.key === "Escape" && fullScreen) setFullScreen(false);
+    else if (event.key === "f" || event.key === "F") setFullScreen(!fullScreen);
     else return;
     event.preventDefault();
     requestDraw();
@@ -502,6 +508,28 @@ export function mountSkyMap(root, options) {
     });
   });
 
+  // Full screen: the map panel covers the window (works everywhere, including iPhone Safari, which has no
+  // element fullscreen), and on browsers that have the Fullscreen API the window is hidden too. The browser's
+  // own Escape handling leaves API full screen, so the state follows the `fullscreenchange` event.
+  const fullButton = root.querySelector("[data-fullscreen]");
+  let fullScreen = false;
+  function setFullScreen(on) {
+    if (on === fullScreen) return;
+    fullScreen = on;
+    root.classList.toggle("is-full", on);
+    document.body.classList.toggle("sky-full", on);
+    fullButton.setAttribute("aria-pressed", String(on));
+    fullButton.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+    if (on && root.requestFullscreen) root.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
+    live.textContent = on ? "Full screen. Press Escape to exit." : "Full screen off.";
+    requestDraw();
+    canvas.focus({ preventScroll: true });
+  }
+  const onFullscreenChange = () => { if (fullScreen && !document.fullscreenElement && root.requestFullscreen) setFullScreen(false); };
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  fullButton.addEventListener("click", () => setFullScreen(!fullScreen));
+
   const observer = new ResizeObserver(requestDraw);
   observer.observe(canvas);
 
@@ -517,6 +545,14 @@ export function mountSkyMap(root, options) {
       if (button) { button.focus({ preventScroll: true }); return true; }
       return false;
     },
-    destroy() { destroyed = true; observer.disconnect(); root.replaceChildren(); },
+    destroy() {
+      destroyed = true;
+      observer.disconnect();
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+      document.body.classList.remove("sky-full");
+      root.replaceChildren();
+    },
+    setFullScreen,
+    isFullScreen: () => fullScreen,
   };
 }
