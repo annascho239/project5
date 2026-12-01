@@ -4,65 +4,18 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#07081a">
-    <title>Inner Orbit — Star Launcher and Night Sky Explorer</title>
-    <link rel="stylesheet" href="home.css">
+    <title>Inner Orbit — Constellation Explorer</title>
+    <link rel="stylesheet" href="enter.css">
   </head>
   <body>
-    <main class="home">
-      <header class="home-header">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <p class="brand">Inner Orbit</p>
-      </header>
+    <main class="enter">
+      <h1 class="wordmark">Inner Orbit</h1>
+      <p class="tagline">Real constellations, made playable</p>
 
-      <section class="intro" aria-labelledby="home-title">
-        <p class="eyebrow">Real constellations, made playable</p>
-        <h1 id="home-title">Pick something to try.</h1>
-        <p class="lede">
-          Small prototypes built on real star and constellation data. They run in your browser, and none needs an account.
-        </p>
-      </section>
-
-      <ul class="cards">
-        <li class="card card-feature">
-          <p class="tag">New · prototype</p>
-          <h2>Explore the Constellations</h2>
-          <p>
-            Pick a place, a date, and a time to see the real constellations above that moment.
-            Look around the sky, play each constellation as a game, and learn about it.
-          </p>
-          <a class="card-link card-link-primary" href="explore.html">Explore the constellations <span aria-hidden="true">→</span></a>
-        </li>
-
-        <li class="card">
-          <p class="tag">Practice levels</p>
-          <h2>Star Launcher</h2>
-          <p>
-            Aim a ball through a real constellation and light every star in as few launches as you can.
-            Three fixed levels, no memory needed.
-          </p>
-          <a class="card-link" href="play.html">Play Star Launcher <span aria-hidden="true">→</span></a>
-        </li>
-
-        <li class="card">
-          <p class="tag">Earlier prototype</p>
-          <h2>Memory Sky Wallpaper</h2>
-          <p>
-            Pick a place, a date, and a time to see the real sky above that moment, then save it as an iPhone wallpaper.
-          </p>
-          <a class="card-link" href="wallpaper.html">Open Memory Sky Wallpaper <span aria-hidden="true">→</span></a>
-        </li>
-      </ul>
-
-      <footer class="home-footer">
-        <p>
-          <strong>Privacy:</strong> Star Launcher makes no network requests beyond this site's own files.
-          The constellation explorer and Memory Sky Wallpaper send only the place name you search for to Open-Meteo; your title, date, and time stay in your browser.
-        </p>
-        <p>
-          Star and constellation data come from d3-celestial. Credits and licenses are in
-          <a href="vendor/THIRD_PARTY.md">vendor/THIRD_PARTY.md</a>.
-        </p>
-      </footer>
+      <a class="orbit-button" href="explore.html" aria-label="Enter Inner Orbit">
+        <span class="orbit-ring" aria-hidden="true"><span class="orbit-dot"></span></span>
+        <span class="orbit-core">Enter</span>
+      </a>
     </main>
   </body>
 </html>

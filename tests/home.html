@@ -13,8 +13,8 @@
 <body>
   <h1 id="summary">Running…</h1>
   <ul id="checks"></ul>
-  <iframe id="phone" src="../index.html?p=1" width="390" height="844" title="Front page, phone width"></iframe>
-  <iframe id="wide" src="../index.html?p=2" width="1100" height="700" title="Front page, wide"></iframe>
+  <iframe id="phone" src="../hub.html?p=1" width="390" height="844" title="Front page, phone width"></iframe>
+  <iframe id="wide" src="../hub.html?p=2" width="1100" height="700" title="Front page, wide"></iframe>
 
   <script>
     (async function () {
@@ -91,6 +91,11 @@
           play.doc.title + " | " + wallpaper.doc.title);
         record("each destination links back to the front page (the game's link is built by game.js)",
           !!explore.doc.querySelector('a.brand[href="index.html"]') && /href="index\.html"/.test(await (await fetch("../game.js")).text()) && !!wallpaper.doc.querySelector('a.brand[href="index.html"]'));
+        var entry = await fetchDoc("../index.html");
+        var entryLinks = [].slice.call(entry.doc.querySelectorAll("a"));
+        record("the entry page has one link, named Enter, going to the explorer, and the old front page lives on as hub.html",
+          entry.status === 200 && entryLinks.length === 1 && entryLinks[0].getAttribute("href") === "explore.html" && /Enter/.test(entryLinks[0].textContent) && /Enter/.test(entryLinks[0].getAttribute("aria-label")) && (await fetch("../hub.html")).status === 200,
+          entryLinks.map(function (a) { return a.getAttribute("href"); }).join(", "));
         var credits = await fetch("../vendor/THIRD_PARTY.md");
         record("the credits link resolves", credits.status === 200);
 

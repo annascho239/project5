@@ -1,0 +1,128 @@
+/* The entry page: a wordmark and one orbit-style button into the explorer. */
+
+:root {
+  color-scheme: dark;
+  --ink: #f8f7ff;
+  --muted: #b8bad1;
+  --night: #07081a;
+  --violet-bright: #c6bcff;
+  --coral: #ff8078;
+  --focus: #f8d56b;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+}
+
+body {
+  min-height: 100dvh;
+  background:
+    radial-gradient(circle at 50% 58%, rgba(112, 86, 255, 0.22), transparent 26rem),
+    radial-gradient(circle at 85% 8%, rgba(255, 128, 120, 0.08), transparent 20rem),
+    linear-gradient(165deg, #08091d, #070817 60%, #090b23);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 6px;
+}
+
+.enter {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: clamp(2.2rem, 8vw, 3.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.tagline {
+  margin: 0 0 3rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+}
+
+/* A round button inside a thin ring with a small light travelling around it. */
+.orbit-button {
+  position: relative;
+  display: grid;
+  width: 11rem;
+  height: 11rem;
+  place-items: center;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.orbit-ring {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(198, 188, 255, 0.35);
+  border-radius: 50%;
+  animation: orbit 14s linear infinite;
+}
+
+.orbit-dot {
+  position: absolute;
+  top: -0.35rem;
+  left: calc(50% - 0.35rem);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--violet-bright);
+  box-shadow: 0 0 0.9rem 0.15rem rgba(198, 188, 255, 0.75);
+}
+
+.orbit-core {
+  display: grid;
+  width: 7.5rem;
+  height: 7.5rem;
+  place-items: center;
+  border: 1px solid rgba(198, 188, 255, 0.5);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(156, 140, 255, 0.35), rgba(16, 18, 48, 0.85));
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.orbit-button:hover .orbit-core,
+.orbit-button:focus-visible .orbit-core {
+  border-color: rgba(255, 190, 180, 0.85);
+  box-shadow: 0 0 2.2rem rgba(156, 140, 255, 0.45), 0 0 0.8rem rgba(255, 128, 120, 0.3);
+  transform: scale(1.05);
+}
+
+.orbit-button:active .orbit-core {
+  transform: scale(0.97);
+}
+
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+
+/* No spinning for people who ask their device for less motion; the ring and light stay as a still picture. */
+@media (prefers-reduced-motion: reduce) {
+  .orbit-ring { animation: none; transform: rotate(-40deg); }
+  .orbit-core { transition: none; }
+}
