@@ -99,7 +99,7 @@ export function placeLabel(result) {
 }
 
 export function toCandidate(result) {
-  return { id: result.id, label: placeLabel(result), latitude: result.latitude, longitude: result.longitude, timezone: result.timezone };
+  return { id: result.id, name: result.name, label: placeLabel(result), latitude: result.latitude, longitude: result.longitude, timezone: result.timezone };
 }
 
 // The one request that leaves the browser: only the typed place text goes to Open-Meteo.

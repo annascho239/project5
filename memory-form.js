@@ -100,7 +100,8 @@ export function mountMemoryForm(root, options) {
   }
 
   function renderPlaceOptions() {
-    el.placeResults.hidden = memory.searchResults.length === 0;
+    // Once a place is chosen the list closes: the chosen place is shown in the Place field instead.
+    el.placeResults.hidden = memory.searchResults.length === 0 || memory.place !== null;
     el.placeOptions.innerHTML = memory.searchResults
       .map((place, index) =>
         choiceMarkup({
@@ -152,7 +153,9 @@ export function mountMemoryForm(root, options) {
   }
 
   async function runSearch() {
-    const query = el.placeQuery.value.trim();
+    // After choosing, the field holds the full label; searching again looks up just the place name.
+    const typed = el.placeQuery.value.trim();
+    const query = memory.place && typed === memory.place.label ? memory.place.name : typed;
     if (query.length < MIN_PLACE_QUERY_LENGTH) {
       setPlaceStatus(`Type at least ${MIN_PLACE_QUERY_LENGTH} characters, then choose Find place.`, "error");
       el.placeQuery.focus();
@@ -208,8 +211,14 @@ export function mountMemoryForm(root, options) {
     if (!event.target.matches('input[name="place-choice"]')) return;
     memory.place = memory.searchResults[Number(event.target.value)];
     memory.disambiguation = null;
+    // Close the list and write the choice into the Place field so it is clear what was picked. The text is set
+    // directly, not through an input event, which would count as an edit and undo the selection.
+    el.placeQuery.value = memory.place.label;
+    memory.placeQuery = memory.place.label;
+    renderPlaceOptions();
     setPlaceStatus(`Selected ${memory.place.label}. Time zone: ${memory.place.timezone}.`);
     refresh();
+    el.date.focus();
   });
   el.date.addEventListener("input", () => { memory.localDate = el.date.value; memory.disambiguation = null; refresh(); });
   el.time.addEventListener("input", () => { memory.localTime = el.time.value; memory.disambiguation = null; refresh(); });

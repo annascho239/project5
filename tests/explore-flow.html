@@ -181,6 +181,17 @@
         found && cards.length === 3 && cards[0].textContent.includes("Cook, Illinois, United States") && cards[0].textContent.includes("America/Chicago") && cards[1].textContent.includes("Mexico"),
         cards.map((c) => c.textContent.replace(/\s+/g, " ").trim().slice(0, 50)).join(" | "));
 
+      record("choosing a place closes the list, writes the place into the Place field, and moves on to the date",
+        $("#place-results").hidden && $("#place-query").value === "Chicago, Cook, Illinois, United States" && /Selected Chicago/.test(text("#place-status")) && doc.activeElement.id === "local-date",
+        `field "${$("#place-query").value}", list hidden ${$("#place-results").hidden}, focus ${doc.activeElement.id}`);
+      const searchesBefore = requests.filter((u) => u.includes("geocoding-api")).length;
+      $("#place-search").click();
+      await waitFor(() => $("#place-options input"));
+      const lastSearch = requests.filter((u) => u.includes("geocoding-api")).pop();
+      record("searching again after choosing looks up just the place name, not the long label",
+        requests.filter((u) => u.includes("geocoding-api")).length === searchesBefore + 1 && /name=Chicago&count/.test(lastSearch) && !$("#place-results").hidden, lastSearch);
+      pick("place-choice", 0);
+
       fillMemory({ date: "2025-03-09", time: "02:30" });
       record("a time that does not exist (daylight-saving jump) is rejected with a clear message",
         /does not exist/.test(text("#local-time-error")) && $("#local-time").getAttribute("aria-invalid") === "true", text("#local-time-error"));
@@ -272,7 +283,7 @@
       // ===== Changing the memory keeps what you did =====
       $("#edit-memory").click();
       record("Change the memory returns to the form with everything still filled in",
-        shown().join() === "memory" && $("#place-query").value === "Chicago" && $("#local-date").value === "2025-01-01" && $("#local-time").value === "21:00");
+        shown().join() === "memory" && $("#place-query").value === "Chicago, Cook, Illinois, United States" && $("#local-date").value === "2025-01-01" && $("#local-time").value === "21:00");
       await choosePlace("Chicago", "Illinois");
       type("#local-time", "03:00");
       submit(); await waitFor(() => shown().join() === "explore", 10000); await sleep(100);
