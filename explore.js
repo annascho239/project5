@@ -1,4 +1,4 @@
-// The explore page: one page, five screens (memory, explore, learn, play, wallpaper), so what the player typed
+// The explore page: one page, four screens (sky form, explore, learn, play), so what the player typed
 // stays in memory the whole time and never goes into a web address or storage. Rules and data live in the
 // modules imported here; this file connects them to the screens and manages focus and the Back button.
 
@@ -10,14 +10,12 @@ import { describeMoment } from "./memory.js";
 import { mountMemoryForm } from "./memory-form.js";
 import { mountSkyMap } from "./sky-map.js";
 import { compassName, visibleConstellations } from "./sky-engine.js";
-import { mountWallpaper } from "./wallpaper-view.js";
 
 const TITLES = {
-  memory: "Inner Orbit — Explore a memory sky",
+  memory: "Inner Orbit — Explore a night sky",
   explore: "Your sky — Inner Orbit",
   learn: "Learn — Inner Orbit",
   play: "Play — Inner Orbit",
-  wallpaper: "Your wallpaper — Inner Orbit",
 };
 const DIFFICULTY_ORDER = { Easy: 0, Medium: 1, Hard: 2 };
 
@@ -27,7 +25,6 @@ const views = {
   explore: $("#view-explore"),
   learn: $("#view-learn"),
   play: $("#view-play"),
-  wallpaper: $("#view-wallpaper"),
 };
 const loadStatus = $("#load-status");
 
@@ -55,7 +52,6 @@ let catalog = null;
 let starFacts = null;
 let current = null; // the view now showing
 let gameHandle = null;
-let wallpaperHandle = null;
 let memoryForm = null;
 let returnTo = null; // the card button to focus when coming back to the list
 
@@ -104,7 +100,6 @@ function show(view, id = null, { push = true } = {}) {
     renderLearn(id);
     $("#learn-heading").focus({ preventScroll: true });
   } else if (view === "play") mountPlay(id);
-  else if (view === "wallpaper") openWallpaper();
 }
 
 function focusAfterReturn(previous) {
@@ -191,7 +186,7 @@ function renderExplore() {
   const partial = inView.filter((e) => e.status === "partial").sort(byName);
 
   $("#explore-summary").textContent =
-    `“${memory.title}” — ${memory.place.label}, ${moment.dateText} at ${moment.timeText} (${moment.zoneText}). These constellations were above the horizon at that moment.`;
+    `${memory.place.label}, ${moment.dateText} at ${moment.timeText} (${moment.zoneText}). These constellations were above the horizon at that moment.`;
   $("#explore-counts").textContent =
     `${play.length} to play, ${learnFull.length} more to learn about, and ${partial.length} partly above the horizon.`;
   if (skyMap) skyMap.refresh();
@@ -317,19 +312,6 @@ function mountPlay(id) {
   gameHandle.focusBoard();
 }
 
-/* ---------- Wallpaper ---------- */
-
-function openWallpaper() {
-  if (!wallpaperHandle) {
-    wallpaperHandle = mountWallpaper(views.wallpaper, { getMemory: () => session.memory, onBack: () => show("explore") });
-  }
-  wallpaperHandle.open();
-}
-
-$("#open-wallpaper").addEventListener("click", () => {
-  returnTo = null;
-  show("wallpaper");
-});
 $("#edit-memory").addEventListener("click", () => show("memory"));
 
 /* ---------- Starting out ---------- */

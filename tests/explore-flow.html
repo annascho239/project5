@@ -57,7 +57,7 @@
     const $ = (selector) => doc.querySelector(selector);
     const $$ = (selector) => [...doc.querySelectorAll(selector)];
     const text = (selector) => $(selector).textContent.trim().replace(/\s+/g, " ");
-    const shown = () => ["memory", "explore", "learn", "play", "wallpaper"].filter((name) => !$(`#view-${name}`).hidden);
+    const shown = () => ["memory", "explore", "learn", "play"].filter((name) => !$(`#view-${name}`).hidden);
     const errors = [];
 
     async function load() {
@@ -103,8 +103,8 @@
       if (index >= 0) pick("place-choice", index);
       return index >= 0;
     }
-    function fillMemory({ title, date, time }) {
-      type("#memory-title", title); type("#local-date", date); type("#local-time", time);
+    function fillMemory({ date, time }) {
+      type("#local-date", date); type("#local-time", time);
     }
     function submit() { $("#explore-button").click(); }
     function key(name, options = {}) {
@@ -161,31 +161,30 @@
       await load();
 
       // ===== The memory form =====
-      record("the page opens on the memory form, with only that screen showing and the button saying Explore constellations",
-        shown().join() === "memory" && text("#memory-heading") === "Describe a memory" && /^Explore constellations/.test(text("#explore-button")) && $("#load-status").hidden,
+      record("the page opens on the sky form, with only that screen showing and the button saying Explore constellations",
+        shown().join() === "memory" && text("#memory-heading") === "Pick a night sky" && /^Explore constellations/.test(text("#explore-button")) && $("#load-status").hidden,
         `shown: ${shown().join()}; button: "${text("#explore-button")}"`);
       const names = win.performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname.split("/").pop());
-      record("opening the page does not load the sky library or the star files (the wallpaper preview waits until it is opened)",
+      record("opening the page does not load the sky library or the star files (the explorer never needs it)",
         !names.includes("celestial.min.js") && !names.includes("d3.v3.5.17.min.js") && !names.includes("stars.6.json") && !names.includes("starnames.json"),
         `${names.length} files loaded, none of the sky library`);
       record("no horizontal overflow at phone width", doc.documentElement.scrollWidth <= win.innerWidth, `scrollWidth ${doc.documentElement.scrollWidth}`);
 
       submit();
       const flagged = $$('[aria-invalid="true"]').length;
-      record("pressing Explore with nothing filled in flags the title, place, date, and time, focuses the first, and stays on the form",
-        flagged === 4 && doc.activeElement.id === "memory-title" && shown().join() === "memory", `${flagged} flagged, focus ${doc.activeElement.id}`);
+      record("pressing Explore with nothing filled in flags the place, date, and time, focuses the first, and stays on the form",
+        flagged === 3 && doc.activeElement.id === "place-query" && shown().join() === "memory", `${flagged} flagged, focus ${doc.activeElement.id}`);
 
-      type("#memory-title", "Our first night in Chicago");
       const found = await choosePlace("Chicago", "Illinois");
       const cards = $$("#place-options .choice-card");
       record("searching shows several places with region and time zone so similar names can be told apart",
         found && cards.length === 3 && cards[0].textContent.includes("Cook, Illinois, United States") && cards[0].textContent.includes("America/Chicago") && cards[1].textContent.includes("Mexico"),
         cards.map((c) => c.textContent.replace(/\s+/g, " ").trim().slice(0, 50)).join(" | "));
 
-      fillMemory({ title: "Our first night in Chicago", date: "2025-03-09", time: "02:30" });
+      fillMemory({ date: "2025-03-09", time: "02:30" });
       record("a time that does not exist (daylight-saving jump) is rejected with a clear message",
         /does not exist/.test(text("#local-time-error")) && $("#local-time").getAttribute("aria-invalid") === "true", text("#local-time-error"));
-      fillMemory({ title: "Our first night in Chicago", date: "2025-11-02", time: "01:30" });
+      fillMemory({ date: "2025-11-02", time: "01:30" });
       record("a repeated clock time (fall-back) asks which one: earlier or later, with their time-zone names",
         !$("#time-choice").hidden && $$("#time-choice-options .choice-card").length === 2 && /CDT/.test(text("#time-choice-options")) && /CST/.test(text("#time-choice-options")), text("#time-choice-options"));
       submit();
@@ -198,19 +197,19 @@
       await waitFor(() => /failed/.test(text("#place-status")), 5000);
       failSearch = false;
       record("a failed place search says so and keeps everything else the player entered",
-        /failed/.test(text("#place-status")) && $("#memory-title").value === "Our first night in Chicago" && $("#local-date").value === "2025-11-02" && !$("#place-search").disabled, text("#place-status"));
+        /failed/.test(text("#place-status")) && $("#local-date").value === "2025-11-02" && !$("#place-search").disabled, text("#place-status"));
 
       // ===== Explore: the sky for 9 PM, Jan 1 2025 in Chicago =====
       await choosePlace("Chicago", "Illinois");
-      fillMemory({ title: "Our first night in Chicago", date: "2025-01-01", time: "21:00" });
+      fillMemory({ date: "2025-01-01", time: "21:00" });
       submit(); await waitFor(() => shown().join() === "explore", 10000); await sleep(100);
       record("exploring opens the list with focus on its heading, only that screen showing, and a title that says so",
         shown().join() === "explore" && doc.activeElement.id === "explore-heading" && doc.title === "Your sky — Inner Orbit", `shown ${shown().join()}, focus ${doc.activeElement.id}, title "${doc.title}"`);
       record("the sky opens as a map by default, with a Map and List switch", !$("#sky-map-panel").hidden && $("#explore-groups").hidden && $("#show-map").getAttribute("aria-pressed") === "true" && $("#show-list").getAttribute("aria-pressed") === "false");
       $("#show-list").click();
       record("the List button swaps the map for the cards", $("#sky-map-panel").hidden && !$("#explore-groups").hidden && $("#show-list").getAttribute("aria-pressed") === "true");
-      record("the summary names the memory, place, local date and time, and zone",
-        /Our first night in Chicago/.test(text("#explore-summary")) && /Chicago, Cook, Illinois, United States/.test(text("#explore-summary")) &&
+      record("the summary names the place, local date and time, and zone",
+        /^Chicago, Cook, Illinois, United States/.test(text("#explore-summary")) &&
         /January 1, 2025 at 9:00 PM \(CST, UTC-06:00\)/.test(text("#explore-summary")), text("#explore-summary").slice(0, 160));
       record("the three groups hold exactly the constellations the sky engine and the playability rule say they should",
         JSON.stringify(groupIds("group-play")) === JSON.stringify(expectPlay) && JSON.stringify(groupIds("group-learn")) === JSON.stringify(expectLearn) && JSON.stringify(groupIds("group-partial")) === JSON.stringify(expectPartial),
@@ -273,7 +272,7 @@
       // ===== Changing the memory keeps what you did =====
       $("#edit-memory").click();
       record("Change the memory returns to the form with everything still filled in",
-        shown().join() === "memory" && $("#memory-title").value === "Our first night in Chicago" && $("#place-query").value === "Chicago" && $("#local-date").value === "2025-01-01" && $("#local-time").value === "21:00");
+        shown().join() === "memory" && $("#place-query").value === "Chicago" && $("#local-date").value === "2025-01-01" && $("#local-time").value === "21:00");
       await choosePlace("Chicago", "Illinois");
       type("#local-time", "03:00");
       submit(); await waitFor(() => shown().join() === "explore", 10000); await sleep(100);
@@ -299,74 +298,20 @@
       record("the browser's Back and Forward buttons move between the screens", afterFirstBack === "explore" && afterSecondBack === "memory" && shown().join() === "explore", `${afterFirstBack} → ${afterSecondBack} → ${shown().join()}`);
       record("the address never contains anything the player typed", [...new URLSearchParams(win.location.search).keys()].join() === "run" && win.location.hash === "", win.location.href.replace(/run=[\d.]+/, "run=…"));
 
-      // ===== Wallpaper =====
-      const before = win.performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname.split("/").pop());
-      $("#open-wallpaper").click();
-      record("opening the wallpaper screen focuses its heading", shown().join() === "wallpaper" && doc.activeElement.id === "wallpaper-heading");
-      const wallpaperReady = await waitFor(() => !$("#wallpaper-download").disabled && $("#wallpaper-frame").dataset.ready === "true", 30000);
-      const after = win.performance.getEntriesByType("resource").map((e) => new URL(e.name).pathname.split("/").pop());
-      record("the sky library loads only now, when the wallpaper is opened",
-        !before.includes("celestial.min.js") && after.includes("celestial.min.js") && after.includes("stars.6.json"), `before: ${before.includes("celestial.min.js")}, after: ${after.includes("celestial.min.js")}`);
-      const preview = $("#wallpaper-canvas");
-      const px = preview.getContext("2d").getImageData(0, 0, preview.width, preview.height).data;
-      const colors = new Set();
-      for (let i = 0; i < px.length; i += 4 * 211) colors.add(px[i] + "," + px[i + 1] + "," + px[i + 2]);
-      record("the wallpaper preview is drawn, in the phone's shape", wallpaperReady && colors.size > 20 && Math.abs(preview.width / preview.height - 1179 / 2556) < 0.01, `${colors.size} colours, ${preview.width}×${preview.height}`);
-      const zenith = win.Celestial.zenith();
-      const expectedRa = (greenwichSiderealDegrees(new Date("2025-01-02T03:00:00Z")) + chicago.longitude + 720) % 360;
-      let raError = Math.abs(((zenith[0] + 360) % 360) - expectedRa); if (raError > 180) raError = 360 - raError;
-      record("the sky drawn is the true sky for that place and moment (zenith matches an independent calculation)", Math.max(raError, Math.abs(zenith[1] - chicago.latitude)) < 0.02,
-        `error ${Math.max(raError, Math.abs(zenith[1] - chicago.latitude)).toFixed(4)}° in browser zone ${Intl.DateTimeFormat().resolvedOptions().timeZone}`);
-
-      const cornerPixels = [];
-      const realToBlob = win.HTMLCanvasElement.prototype.toBlob;
-      win.HTMLCanvasElement.prototype.toBlob = function (...args) {
-        if (this.width === 1179 && this.height === 2556) cornerPixels.push([...this.getContext("2d").getImageData(0, 0, 1, 1).data]);
-        return realToBlob.apply(this, args);
-      };
-      let blob = null;
-      const realCreate = win.URL.createObjectURL.bind(win.URL);
-      win.URL.createObjectURL = (b) => { blob = b; return realCreate(b); };
-      win.HTMLAnchorElement.prototype.click = function () {};
-      $("#wallpaper-download").click();
-      await waitFor(() => blob !== null, 30000);
-      const head = new Uint8Array(await blob.slice(0, 24).arrayBuffer());
-      const view = new DataView(head.buffer);
-      record("Download produces a PNG of exactly 1179 × 2556", [...head.slice(0, 8)].join() === "137,80,78,71,13,10,26,10" && view.getUint32(16) === 1179 && view.getUint32(20) === 2556 && blob.size > 50000,
-        `${view.getUint32(16)} × ${view.getUint32(20)}, ${blob.size.toLocaleString()} bytes`);
-      record("the download button comes back and the player is told", await waitFor(() => !$("#wallpaper-download").disabled && /Wallpaper created/.test(text("#wallpaper-status")), 10000), text("#wallpaper-status"));
-      $("#view-wallpaper [data-action='back']").click();
-      record("Back from the wallpaper returns to the list", shown().join() === "explore");
-
-      // The mood chosen on the form styles the wallpaper
-      $("#edit-memory").click();
-      pick("mood", "energized");
-      submit(); await waitFor(() => shown().join() === "explore", 10000); await sleep(100);
-      $("#open-wallpaper").click();
-      await waitFor(() => !$("#wallpaper-download").disabled && $("#wallpaper-frame").dataset.ready === "true", 30000);
-      await sleep(400);
-      blob = null;
-      $("#wallpaper-download").click();
-      await waitFor(() => blob !== null, 30000);
-      await sleep(300);
-      const [calmCorner, energizedCorner] = [cornerPixels[0], cornerPixels[cornerPixels.length - 1]];
-      record("choosing Energized on the form gives the wallpaper its warmer palette (Calm and Energized differ at the corner)",
-        cornerPixels.length >= 2 && calmCorner.join() !== energizedCorner.join() && energizedCorner[0] > calmCorner[0], `calm ${calmCorner.slice(0, 3)} → energized ${energizedCorner.slice(0, 3)}`);
-      $("#view-wallpaper [data-action='back']").click();
-
       // ===== Privacy =====
       const outside = requests.filter((u) => !/geocoding-api\.open-meteo\.com\/v1\/search\?name=/.test(u) && /^https?:/.test(u) && !u.startsWith(win.location.origin));
       const geocode = requests.filter((u) => u.includes("geocoding-api"));
       record("the only request to anyone else is the place search, and it carries only the place text",
         outside.length === 0 && geocode.length >= 3 && geocode.every((u) => /^https:\/\/geocoding-api\.open-meteo\.com\/v1\/search\?name=[A-Za-z%20]+&count=8&language=en&format=json$/.test(u)) &&
-        !geocode.some((u) => /first|night|2025|21:00|calm|energized/i.test(u)), `${geocode.length} searches, ${outside.length} other outside requests`);
+        !geocode.some((u) => /first|night|2025|21:00/i.test(u)), `${geocode.length} searches, ${outside.length} other outside requests`);
       const external = win.performance.getEntriesByType("resource").filter((e) => new URL(e.name).origin !== win.location.origin);
       record("no file is loaded from another site", external.length === 0, `${external.length} external files`);
+      record("the sky library for the wallpaper maker is never loaded by the explorer", !win.performance.getEntriesByType("resource").some((e) => /celestial\.min\.js|stars\.6\.json/.test(e.name)));
       record("nothing is stored: no local or session storage, no cookies", win.localStorage.length === 0 && win.sessionStorage.length === 0 && doc.cookie === "");
 
       // ===== Accessibility and rough edges =====
       let headingsOk = true;
-      for (const view of ["memory", "explore", "learn", "wallpaper"]) {
+      for (const view of ["memory", "explore", "learn"]) {
         const heading = $(`#view-${view} h2`);
         headingsOk = headingsOk && !!heading && heading.getAttribute("tabindex") === "-1" || view === "play";
       }
@@ -399,13 +344,10 @@
       cardFor("Cas", "play").click(); await sleep(300);
       if (!fits()) overflowing.push("play");
       $("#view-play [data-action='back']").click(); await sleep(100);
-      $("#open-wallpaper").click(); await sleep(600);
-      if (!fits()) overflowing.push("wallpaper");
-      $("#view-wallpaper [data-action='back']").click(); await sleep(100);
       $("#edit-memory").click(); await sleep(100);
       if (!fits()) overflowing.push("memory");
       record("at 320 px wide (a small iPhone) no screen scrolls sideways and the Learn values stay inside their box",
-        overflowing.length === 0, overflowing.join(", ") || "memory, explore, learn, play, and wallpaper all fit");
+        overflowing.length === 0, overflowing.join(", ") || "memory, explore, learn, and play all fit");
       frame.width = 393;
 
       record("no script errors occurred during the whole run", errors.length === 0, errors.slice(0, 3).join("; "));

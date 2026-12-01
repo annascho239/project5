@@ -71,7 +71,6 @@ export function describeMoment(instant, zoneName) {
 // Required and time-zone problems, keyed by field. The caller decides which to show and when.
 export function fieldProblems(memory, resolution) {
   const problems = {};
-  if (!memory.title.trim()) problems.title = "Enter a title for this memory.";
   if (!memory.place) {
     problems.place = memory.placeQuery.trim()
       ? "Choose Find place, then select the place you meant."

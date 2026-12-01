@@ -58,7 +58,7 @@
           links.length === 3 && links[0].getAttribute("href") === "explore.html" && links[1].getAttribute("href") === "play.html" && links[2].getAttribute("href") === "wallpaper.html",
           links.map(function (a) { return a.getAttribute("href"); }).join(", "));
         record("link names are specific and different (not 'click here')",
-          /Explore a memory sky/i.test(links[0].textContent) && /Star Launcher/.test(links[1].textContent) && /Memory Sky Wallpaper/.test(links[2].textContent) && new Set(links.map((a) => a.textContent)).size === 3,
+          /Explore the constellations/i.test(links[0].textContent) && /Star Launcher/.test(links[1].textContent) && /Memory Sky Wallpaper/.test(links[2].textContent) && new Set(links.map((a) => a.textContent)).size === 3,
           links.map(function (a) { return a.textContent.replace(/\s+/g, " ").trim(); }).join(" | "));
         record("links are at least 44px tall for touch",
           links.every(function (a) { return a.getBoundingClientRect().height >= 44; }),
@@ -87,7 +87,7 @@
         var play = await fetchDoc("../play.html");
         var wallpaper = await fetchDoc("../wallpaper.html");
         record("both destinations exist and are the right pages",
-          explore.status === 200 && /Explore a memory sky/.test(explore.doc.title) && play.status === 200 && /Star Launcher/.test(play.doc.title) && wallpaper.status === 200 && /Memory sky wallpaper maker/.test(wallpaper.doc.title),
+          explore.status === 200 && /Explore a night sky/.test(explore.doc.title) && play.status === 200 && /Star Launcher/.test(play.doc.title) && wallpaper.status === 200 && /Memory sky wallpaper maker/.test(wallpaper.doc.title),
           play.doc.title + " | " + wallpaper.doc.title);
         record("each destination links back to the front page (the game's link is built by game.js)",
           !!explore.doc.querySelector('a.brand[href="index.html"]') && /href="index\.html"/.test(await (await fetch("../game.js")).text()) && !!wallpaper.doc.querySelector('a.brand[href="index.html"]'));

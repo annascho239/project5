@@ -47,7 +47,7 @@
     const $ = (selector) => doc.querySelector(selector);
     const $$ = (selector) => [...doc.querySelectorAll(selector)];
     const text = (selector) => $(selector).textContent.trim().replace(/\s+/g, " ");
-    const shown = () => ["memory", "explore", "learn", "play", "wallpaper"].filter((name) => !$(`#view-${name}`).hidden);
+    const shown = () => ["memory", "explore", "learn", "play"].filter((name) => !$(`#view-${name}`).hidden);
     const errors = [];
     const canvas = () => $("#sky-canvas");
     const viewNow = () => ({ azimuth: Number(canvas().dataset.az), altitude: Number(canvas().dataset.alt), fov: Number(canvas().dataset.fov) });
@@ -73,7 +73,7 @@
     }
     function type(selector, value) { const el = $(selector); el.value = value; el.dispatchEvent(new win.Event("input", { bubbles: true })); }
     async function explore(place, date, time) {
-      type("#memory-title", "A night"); type("#place-query", place); $("#place-search").click();
+      type("#place-query", place); $("#place-search").click();
       await waitFor(() => $("#place-options input"));
       const radio = $('input[name="place-choice"]'); radio.checked = true; radio.dispatchEvent(new win.Event("change", { bubbles: true }));
       type("#local-date", date); type("#local-time", time);

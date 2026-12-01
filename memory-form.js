@@ -1,4 +1,4 @@
-// The memory form: title, place (explicit search, then choose), date, clock time, and mood. It owns its own
+// The sky form: place (explicit search, then choose), date, and clock time. It owns its own
 // fields and stays mounted while other screens show, so nothing the player typed is lost on the way back.
 // The rules live in memory.js; this file reads and writes the DOM.
 
@@ -11,18 +11,11 @@ const escapeText = (text) => {
 };
 
 const TEMPLATE = `
-  <h2 id="memory-heading" tabindex="-1">Describe a memory</h2>
-  <p class="lede">Say where and when it happened. You will see the constellations that were above the horizon at that moment, and can play and learn about each one.</p>
+  <h2 id="memory-heading" tabindex="-1">Pick a night sky</h2>
+  <p class="lede">Choose a place, a date, and a time. You will see the constellations that were above the horizon at that moment, and can play and learn about each one.</p>
   <p class="privacy-note"><span aria-hidden="true">●</span> Only the place you search for is sent to Open-Meteo. Everything else stays in this browser.</p>
 
   <form id="memory-form" novalidate>
-    <div class="field">
-      <label for="memory-title">Memory title</label>
-      <input id="memory-title" name="memory-title" type="text" maxlength="60" autocomplete="off"
-        placeholder="e.g. Our first night in Chicago" aria-describedby="memory-title-error" required>
-      <p id="memory-title-error" class="field-error"></p>
-    </div>
-
     <div class="field">
       <label for="place-query">Place</label>
       <div class="place-row">
@@ -60,22 +53,6 @@ const TEMPLATE = `
       <div id="time-choice-options" class="choice-list"></div>
     </fieldset>
 
-    <fieldset class="mood-fieldset">
-      <legend>Choose the atmosphere for your wallpaper</legend>
-      <div class="mood-options">
-        <label class="mood-card">
-          <input type="radio" name="mood" value="calm" checked>
-          <span class="mood-visual calm-visual" aria-hidden="true"></span>
-          <span class="mood-copy"><strong>Calm</strong><small>Soft glow · deep blue</small></span>
-        </label>
-        <label class="mood-card">
-          <input type="radio" name="mood" value="energized">
-          <span class="mood-visual energized-visual" aria-hidden="true"></span>
-          <span class="mood-copy"><strong>Energized</strong><small>Bright pulse · warm coral</small></span>
-        </label>
-      </div>
-    </fieldset>
-
     <button id="explore-button" class="button button-primary button-wide" type="submit">Explore constellations <span aria-hidden="true">→</span></button>
     <p id="form-status" class="status-message" role="status" aria-live="polite"></p>
   </form>`;
@@ -95,7 +72,6 @@ export function mountMemoryForm(root, options) {
   const el = {
     heading: $("#memory-heading"),
     form: $("#memory-form"),
-    title: $("#memory-title"),
     placeQuery: $("#place-query"),
     placeSearch: $("#place-search"),
     placeStatus: $("#place-status"),
@@ -107,11 +83,11 @@ export function mountMemoryForm(root, options) {
     timeChoiceOptions: $("#time-choice-options"),
     status: $("#form-status"),
   };
-  const errorBox = { title: $("#memory-title-error"), place: $("#place-error"), date: $("#local-date-error"), time: $("#local-time-error") };
-  const errorInput = { title: el.title, place: el.placeQuery, date: el.date, time: el.time };
+  const errorBox = { place: $("#place-error"), date: $("#local-date-error"), time: $("#local-time-error") };
+  const errorInput = { place: el.placeQuery, date: el.date, time: el.time };
 
   const memory = {
-    title: "", placeQuery: "", searchResults: [], place: null, localDate: "", localTime: "", disambiguation: null, mood: "calm",
+    placeQuery: "", searchResults: [], place: null, localDate: "", localTime: "", disambiguation: null,
   };
   let resolution = { instant: null, issue: null, choices: [] };
   let searchToken = 0; // lets a newer search or edit discard an older response
@@ -209,8 +185,6 @@ export function mountMemoryForm(root, options) {
     }
   }
 
-  el.title.addEventListener("input", () => { memory.title = el.title.value; refresh(); });
-
   el.placeQuery.addEventListener("input", () => {
     // Editing the text after a selection makes that selection stale.
     searchToken += 1;
@@ -244,15 +218,11 @@ export function mountMemoryForm(root, options) {
     memory.disambiguation = event.target.value;
     refresh();
   });
-  el.form.addEventListener("change", (event) => {
-    if (event.target.matches('input[name="mood"]')) memory.mood = event.target.value;
-  });
-
   el.form.addEventListener("submit", (event) => {
     event.preventDefault();
     errorsRevealed = true;
     const problems = showProblems();
-    const first = ["title", "place", "date", "time"].find((key) => problems[key]);
+    const first = ["place", "date", "time"].find((key) => problems[key]);
     if (first) {
       el.status.textContent = "Fix the highlighted fields to continue.";
       el.status.dataset.tone = "error";
@@ -267,11 +237,9 @@ export function mountMemoryForm(root, options) {
   // A snapshot of what the player entered, with the exact moment once it is resolved.
   function getMemory() {
     return {
-      title: memory.title.trim(),
       place: memory.place,
       localDate: memory.localDate,
       localTime: memory.localTime,
-      mood: memory.mood,
       instant: resolution.instant,
     };
   }
