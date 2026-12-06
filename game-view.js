@@ -239,9 +239,9 @@ export function mountGame(root, options) {
     return true;
   }
 
-  function drawStar(ctx, star, isLit, pulseAmount) {
-    const { starRadius } = BOARD;
-    const glowRadius = starRadius * (isLit ? 2.1 + pulseAmount * 0.9 : 1.5);
+  function drawStar(ctx, star, starRadius, isLit, pulseAmount) {
+    // Dense levels have small hit circles; the glow keeps a visible minimum so tiny stars still read as stars.
+    const glowRadius = Math.max(starRadius, 6) * (isLit ? 2.1 + pulseAmount * 0.9 : 1.5);
     const glow = ctx.createRadialGradient(star.x, star.y, 1, star.x, star.y, glowRadius);
     glow.addColorStop(0, `${COLORS.starGlow}${isLit ? 0.65 : 0.12})`);
     glow.addColorStop(1, `${COLORS.starGlow}0)`);
@@ -301,7 +301,7 @@ export function mountGame(root, options) {
     level.stars.forEach((star, index) => {
       const pulse = ui.pulses.find((p) => p.index === index);
       const pulseAmount = pulse ? Math.max(0, 1 - (now - pulse.start) / PULSE_MS) : 0;
-      drawStar(ctx, star, game.lit[index], pulseAmount);
+      drawStar(ctx, star, level.starRadius, game.lit[index], pulseAmount);
     });
 
     // The path of the last instant launch stays visible until the next launch.

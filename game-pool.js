@@ -2,15 +2,15 @@
 // list. Pure: no DOM. A level depends only on the constellation (its shape and a seed from its id), never
 // on the place or time, so the answer for each of the 88 constellations is fixed.
 
-import { BOARD, buildLevel } from "./game-levels.js";
+import { BOARD, buildLevel, closestPair } from "./game-levels.js";
 import { PHYSICS, createGame, playShot } from "./game-physics.js";
 
 export const PLAYABLE = Object.freeze({
-  minStars: 3, // fewer than this is not a game
-  maxStars: 12, // more than this is too many to light on a phone screen
-  minSeparation: 2 * BOARD.starRadius + 4, // stars closer than this cannot be hit one at a time
+  minStars: 2, // fewer than this is not a game
+  maxStars: Infinity, // desktop board: no cap; crowding and reachability still decide
+  minSeparation: 2 * BOARD.minStarRadius, // closer than this, two stars would sit on top of each other even at the smallest size
   extraBumpers: 3, // bumpers = stars + this, capped at maxBumpers (matches the first three levels)
-  maxBumpers: 14,
+  maxBumpers: 20,
   aimStepDegrees: 0.5, // resolution of the "can every star be reached?" search
 });
 
@@ -34,21 +34,11 @@ function starCountOf(polylines) {
   return keys.size;
 }
 
-function closestPair(stars) {
-  let closest = Infinity;
-  for (let i = 0; i < stars.length; i += 1) {
-    for (let j = i + 1; j < stars.length; j += 1) {
-      closest = Math.min(closest, Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y));
-    }
-  }
-  return closest;
-}
-
 // The reasons a constellation cannot be played, in plain words. `kind` is stable for code and tests.
 const REASONS = {
   "too-few": (n) => `Too few stars to make a game (${n}).`,
   "too-many": (n) => `Too many stars to play on a phone screen (${n}).`,
-  crowded: () => "Its stars are too close together to tap one at a time.",
+  crowded: () => "Two of its stars sit on top of each other.",
   unreachable: (n) => `${n} of its stars cannot be reached by any shot.`,
   "no-room": () => "There is no room on the board for the bouncers.",
 };

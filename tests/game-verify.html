@@ -92,8 +92,8 @@
         const page = await openFrame("../play.html", size.w, size.h);
         const rect = page.$("#board").getBoundingClientRect();
         const noOverflow = page.doc.documentElement.scrollWidth <= page.win.innerWidth;
-        record(`${size.name} (${size.w}×${size.h}): no sideways scrolling, board keeps 9:16, is big enough to use, and is never taller than the screen`,
-          noOverflow && Math.abs(rect.width / rect.height - 360 / 640) < 0.01 && rect.width >= 150 && rect.height <= page.win.innerHeight,
+        record(`${size.name} (${size.w}×${size.h}): no sideways scrolling, board keeps its shape, is big enough to use, and is never taller than the screen`,
+          noOverflow && Math.abs(rect.width / rect.height - BOARD.width / BOARD.height) < 0.01 && rect.width >= 150 && rect.height <= page.win.innerHeight,
           `board ${Math.round(rect.width)}×${Math.round(rect.height)} in ${page.win.innerWidth}×${page.win.innerHeight}, scrollWidth ${page.doc.documentElement.scrollWidth}`);
 
         // Touch mapping: a point straight above the launcher aims straight up; 45° is 45°.
@@ -151,7 +151,7 @@
       playShot(ref, deg(Math.round(rough.aim())));
       const r2 = rough.$("#board").getBoundingClientRect();
       record("resizing mid-flight does not disturb the shot, and the board keeps its shape",
-        finished && litList(rough) === mask(ref) && Math.abs(r2.width / r2.height - 360 / 640) < 0.01, `lit ${litList(rough)}, rules ${mask(ref)}`);
+        finished && litList(rough) === mask(ref) && Math.abs(r2.width / r2.height - BOARD.width / BOARD.height) < 0.01, `lit ${litList(rough)}, rules ${mask(ref)}`);
 
       // Frame pacing while a shot animates (real time).
       rough.$("#reset-button").click();

@@ -94,8 +94,8 @@
         `${text("#game-title")}, ${text("#stars-lit")}`);
       record("the board is drawn (not blank)", distinctColors() > 20, `${distinctColors()} distinct colors sampled`);
       const rect = canvas().getBoundingClientRect();
-      record("the whole board is visible without scrolling and keeps its 9:16 shape",
-        rect.top >= 0 && rect.bottom <= win.innerHeight && rect.width > 180 && Math.abs(rect.width / rect.height - 360 / 640) < 0.01,
+      record("the whole board is visible without scrolling and keeps its board shape",
+        rect.top >= 0 && rect.bottom <= win.innerHeight && rect.width > 180 && Math.abs(rect.width / rect.height - BOARD.width / BOARD.height) < 0.01,
         `${Math.round(rect.width)} × ${Math.round(rect.height)} in a ${win.innerWidth} × ${win.innerHeight} view`);
       record("no horizontal overflow", doc.documentElement.scrollWidth <= win.innerWidth, `scrollWidth ${doc.documentElement.scrollWidth}`);
       record("controls have accessible names and are at least 44px tall",
@@ -161,15 +161,15 @@
 
       // Pointer: drag and release launches; releasing at the launcher cancels
       setInstant(true);
-      pointer("pointerdown", 250, 250);
+      pointer("pointerdown", BOARD.launcher.x + 100, 250);
       const aimAfterDown = readAimDegrees();
-      pointer("pointermove", 120, 200);
+      pointer("pointermove", BOARD.launcher.x - 100, 200);
       const aimAfterMove = readAimDegrees();
-      pointer("pointerup", 120, 200);
+      pointer("pointerup", BOARD.launcher.x - 100, 200);
       record("dragging aims toward the pointer and releasing launches",
         aimAfterDown > 0 && aimAfterMove < 0 && launches() === 1, `aim ${aimAfterDown}° then ${aimAfterMove}°, launches ${launches()}`);
       $("#reset-button").click();
-      pointer("pointerdown", 250, 250);
+      pointer("pointerdown", BOARD.launcher.x + 100, 250);
       pointer("pointerup", BOARD.launcher.x, BOARD.launcher.y - 5);
       record("releasing on the launcher cancels the shot",
         launches() === 0 && /cancelled/.test(text("#game-status")), text("#game-status"));

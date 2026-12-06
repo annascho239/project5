@@ -26,7 +26,8 @@
       item.textContent = (passed ? "PASS — " : "FAIL — ") + label + (detail ? ": " + detail : "");
       checks.appendChild(item);
     }
-    const level = (stars = [], bumpers = []) => ({ id: "test", title: "Test", stars, links: [], bumpers, facts: {} });
+    const level = (stars = [], bumpers = []) => ({ id: "test", title: "Test", stars, starRadius: BOARD.starRadius, links: [], bumpers, facts: {} });
+    const CX = BOARD.launcher.x; // board centre line, where a straight shot travels
     const deg = (d) => (d * Math.PI) / 180;
     const R = BOARD.ballRadius;
     // Sequential resolution between two close stars can leave a sub-pixel overlap; anything deeper is a failure.
@@ -54,7 +55,8 @@
           log.maxPenetration = Math.max(log.maxPenetration, depth);
         }
         for (const star of game.level.stars) {
-          const depth = R + BOARD.starRadius - Math.hypot(b.x - star.x, b.y - star.y);
+          if (game.level.starRadius < BOARD.ballRadius) continue; // small stars are pass-through
+          const depth = R + game.level.starRadius - Math.hypot(b.x - star.x, b.y - star.y);
           if (depth > OVERLAP_TOLERANCE) log.overlaps += 1;
           log.maxPenetration = Math.max(log.maxPenetration, depth);
         }
@@ -80,25 +82,25 @@
       record("an angled shot reflects off the side walls and never leaves the board",
         log.vxFlips >= 1 && log.outsideWalls === 0 && log.reason === "bottom", `${log.vxFlips} wall reflections`);
 
-      game = createGame(level([], [{ x: 180, y: 400 }]));
+      game = createGame(level([], [{ x: CX, y: 400 }]));
       log = watch(game, 0);
       record("a bumper reflects a head-on ball straight back without overlap",
         log.overlaps === 0 && log.vyFlips === 1 && log.maxXDrift < 1e-6 && log.events.some((e) => e.kind === "bumper"),
         `${log.vyFlips} vertical reversal, sideways drift ${log.maxXDrift.toExponential(1)}`);
 
-      game = createGame(level([{ x: 180, y: 300 }]));
+      game = createGame(level([{ x: CX, y: 300 }]));
       log = watch(game, 0);
       const lights = log.events.filter((e) => e.type === "light");
       record("a star is lit once on first touch and the lit state persists",
         lights.length === 1 && lights[0].index === 0 && game.lit[0] === true && log.events.filter((e) => e.kind === "star").length >= 1);
 
-      game = createGame(level([{ x: 180, y: 300 }]));
+      game = createGame(level([{ x: CX, y: 300 }]));
       const winResult = playShot(game, 0);
       record("lighting every star wins the level and ends the launch",
         game.won && winResult.reason === "won" && game.ball === null && game.launches === 1, `reason ${winResult.reason}`);
       record("no further launches are accepted after winning", launch(game, 0) === false && game.launches === 1);
 
-      game = createGame(level([{ x: 40, y: 200 }, { x: 320, y: 200 }]));
+      game = createGame(level([{ x: 40, y: 200 }, { x: BOARD.width - 40, y: 200 }]));
       playShot(game, 0);
       const missedLaunches = game.launches;
       launch(game, deg(-5));
@@ -107,7 +109,7 @@
         refused === false && game.launches === missedLaunches + 1 && progress(game).inFlight === true);
       while (game.ball) step(game);
 
-      game = createGame(level([{ x: 40, y: 200 }, { x: 320, y: 200 }]));
+      game = createGame(level([{ x: 40, y: 200 }, { x: BOARD.width - 40, y: 200 }]));
       playShot(game, 0);
       playShot(game, deg(10));
       record("each accepted launch counts exactly once, hit or miss", game.launches === 2 && !game.won);
@@ -117,7 +119,7 @@
       record("a launch that lasts too long ends in a timeout", log.reason === "timeout" && log.steps === 50, `${log.steps} steps`);
 
       game = createGame(level(), { maxBounces: 2 });
-      log = watch(game, deg(30));
+      log = watch(game, deg(65));
       record("a launch is spent after its bounce limit",
         log.reason === "spent" && log.events.filter((e) => e.type === "bounce").length === 3, `${log.events.filter((e) => e.type === "bounce").length} bounces, reason ${log.reason}`);
       record("the default bounce limit is 8", PHYSICS.maxBounces === 8 && createGame(level()).maxBounces === 8);
@@ -125,7 +127,7 @@
       record("aim is clamped so the ball always starts upward",
         clampAim(deg(120)) === deg(70) && clampAim(deg(-120)) === deg(-70) && clampAim(0) === 0);
       record("aiming toward a point gives a sensible angle",
-        Math.abs(aimToward(BOARD.launcher.x, 100)) < 1e-9 && aimToward(300, 300) > 0 && aimToward(60, 300) < 0 && aimToward(180, 700) <= deg(70));
+        Math.abs(aimToward(BOARD.launcher.x, 100)) < 1e-9 && aimToward(CX + 120, 300) > 0 && aimToward(CX - 120, 300) < 0 && aimToward(CX, BOARD.height + 100) <= deg(70));
 
       // --- Determinism ---
       const catalog = await loadCatalog("../vendor/d3-celestial/data/");

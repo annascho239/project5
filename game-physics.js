@@ -107,12 +107,15 @@ export function step(game) {
     if (collideCircle(ball, bumper.x, bumper.y, BOARD.bumperRadius)) events.push({ type: "bounce", kind: "bumper" });
   }
 
+  // Stars are solid like pegs, except on dense levels where a star is smaller than the ball: the ball
+  // passes through those and still lights them, so tight clusters cannot shield one another.
+  const starsAreSolid = PHYSICS.starsBounce && game.level.starRadius >= BOARD.ballRadius;
   game.level.stars.forEach((star, index) => {
-    const touched = PHYSICS.starsBounce
-      ? collideCircle(ball, star.x, star.y, BOARD.starRadius)
-      : Math.hypot(ball.x - star.x, ball.y - star.y) < BOARD.ballRadius + BOARD.starRadius;
+    const touched = starsAreSolid
+      ? collideCircle(ball, star.x, star.y, game.level.starRadius)
+      : Math.hypot(ball.x - star.x, ball.y - star.y) < BOARD.ballRadius + game.level.starRadius;
     if (!touched) return;
-    events.push({ type: "bounce", kind: "star" });
+    if (starsAreSolid) events.push({ type: "bounce", kind: "star" });
     if (!game.lit[index]) {
       game.lit[index] = true;
       events.push({ type: "light", index });

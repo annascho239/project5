@@ -45,8 +45,8 @@
       record("every constellation in the catalog is assessed, each with a verdict, a kind, and a reason when not playable",
         all.length === 88 && all.every((a) => typeof a.playable === "boolean" && a.kind && (a.playable ? a.reason === "" : /\.$/.test(a.reason) && a.reason.length > 10)),
         `${all.length} assessed in ${elapsed} ms`);
-      record("the playable pool is the expected size and the reasons add up",
-        playable.length === 48 && countKind("playable") === 48,
+      record("every constellation is playable, so no reason is ever needed",
+        playable.length === all.length && countKind("playable") === all.length,
         `${playable.length} playable; too many stars ${countKind("too-many")}, crowded ${countKind("crowded")}, too few ${countKind("too-few")}, unreachable ${countKind("unreachable")}, no room ${countKind("no-room")}`);
       report.push("kinds: " + JSON.stringify(Object.fromEntries(["playable", "too-many", "crowded", "too-few", "unreachable", "no-room"].map((k) => [k, countKind(k)]))));
 
@@ -60,7 +60,7 @@
           const level = buildLevel({ id: a.id, bumpers: bumperCountFor(stars.size) }, catalog);
           let closest = Infinity;
           for (let i = 0; i < level.stars.length; i += 1) for (let j = i + 1; j < level.stars.length; j += 1) closest = Math.min(closest, Math.hypot(level.stars[i].x - level.stars[j].x, level.stars[i].y - level.stars[j].y));
-          expected = closest >= 2 * BOARD.starRadius + 4;
+          expected = closest >= PLAYABLE.minSeparation;
           if (expected) {
             const reached = new Array(level.stars.length).fill(false);
             for (let d = -70; d <= 70.0001; d += 0.25) { const g = createGame(level); playShot(g, deg(d)); g.lit.forEach((x, i) => { if (x) reached[i] = true; }); }
@@ -79,12 +79,11 @@
       // Well-known constellations
       const name = (id) => catalog.info.get(id).en.replace(/\s/g, " ");
       const famousPlayable = ["Cas", "UMi", "Cyg", "Lyr", "CrB", "Cru", "Del"];
-      const famousNot = { Ori: "too-many", UMa: "too-many", Sco: "too-many", Sgr: "too-many", Peg: "too-many", Tau: "crowded", Gem: "crowded", Leo: "crowded" };
+      const famousDense = ["Ori", "UMa", "Sco", "Sgr", "Peg", "Tau", "Gem", "Leo", "Hya", "Eri"];
       record("well-known constellations behave as expected: " + famousPlayable.map(name).join(", ") + " are playable",
         famousPlayable.every((id) => byId[id].playable), famousPlayable.map((id) => `${id} ${byId[id].playable ? "✓" : "✗"}`).join(" "));
-      record("Orion, the Great Bear, the Scorpion, the Archer, and Pegasus are learn-only for having too many stars, and the Bull, the Twins, and the Lion for crowded stars",
-        Object.entries(famousNot).every(([id, kind]) => !byId[id].playable && byId[id].kind === kind),
-        Object.entries(famousNot).map(([id]) => `${name(id)}: ${byId[id].reason}`).join(" | "));
+      record("the dense constellations are playable too: Orion, the Great Bear, the Scorpion, the Archer, Pegasus, the Bull, the Twins, the Lion, the Water Snake, the River",
+        famousDense.every((id) => byId[id].playable), famousDense.map((id) => `${name(id)} ${byId[id].playable ? "✓" : "✗ " + byId[id].reason}`).join(" | "));
 
       // Every playable level is a sound level
       let problems = [];
@@ -110,29 +109,31 @@
           const launched = playShot(g, deg(d), { recordPath: true });
           for (const [x, y] of launched.path) {
             if (x < BOARD.ballRadius - 1e-6 || x > BOARD.width - BOARD.ballRadius + 1e-6 || y < BOARD.ballRadius - 1e-6) physicsFailures.push(`${a.id}@${d}: left the board`);
-            if (level.bumpers.some((b) => BOARD.ballRadius + BOARD.bumperRadius - Math.hypot(x - b.x, y - b.y) > 0.25) || level.stars.some((s) => BOARD.ballRadius + BOARD.starRadius - Math.hypot(x - s.x, y - s.y) > 0.25)) physicsFailures.push(`${a.id}@${d}: overlap`);
+            if (level.bumpers.some((b) => BOARD.ballRadius + BOARD.bumperRadius - Math.hypot(x - b.x, y - b.y) > 0.25) || (level.starRadius >= BOARD.ballRadius && level.stars.some((s) => BOARD.ballRadius + level.starRadius - Math.hypot(x - s.x, y - s.y) > 0.25))) physicsFailures.push(`${a.id}@${d}: overlap`);
           }
         }
       }
-      record("all 48 playable levels build the same way every time, with sound stars, links, bumpers, and names", problems.length === 0, problems.slice(0, 5).join("; ") || "no problems");
-      record("on all 48 playable levels, 29 aims each never leave the board or overlap a peg", physicsFailures.length === 0, physicsFailures.slice(0, 3).join("; ") || "no failures");
+      record("every playable level builds the same way every time, with sound stars, links, bumpers, and names", problems.length === 0, problems.slice(0, 5).join("; ") || "no problems");
+      record("on every playable level, 29 aims each never leave the board or overlap a peg or a solid star (stars smaller than the ball are pass-through)", physicsFailures.length === 0, physicsFailures.slice(0, 3).join("; ") || "no failures");
 
       // Difficulty and expert launches
       const tiers = { Easy: 0, Medium: 0, Hard: 0 };
       playable.forEach((a) => { tiers[a.difficulty] += 1; });
-      record("difficulty follows star count (Easy up to 5, Medium 6 to 8, Hard 9 to 12) and every tier is used",
+      record("difficulty follows star count (Easy up to 5, Medium 6 to 8, Hard 9 or more) and every tier is used",
         playable.every((a) => a.difficulty === difficultyFor(a.starCount)) && difficultyFor(5) === "Easy" && difficultyFor(6) === "Medium" && difficultyFor(8) === "Medium" && difficultyFor(9) === "Hard" && Object.values(tiers).every((n) => n > 0),
         JSON.stringify(tiers));
       const launchCounts = {};
       playable.forEach((a) => { launchCounts[a.expertLaunches] = (launchCounts[a.expertLaunches] || 0) + 1; });
-      record("each playable level can be cleared, with an expert launch estimate of 1 to 4",
-        playable.every((a) => a.expertLaunches >= 1 && a.expertLaunches <= 4 && a.bestSingleShot >= 1 && a.bestSingleShot <= a.starCount), "expert launches: " + JSON.stringify(launchCounts));
+      record("each playable level can be cleared, with an expert launch estimate of 1 to 10",
+        playable.every((a) => a.expertLaunches >= 1 && a.expertLaunches <= 10 && a.bestSingleShot >= 1 && a.bestSingleShot <= a.starCount), "expert launches: " + JSON.stringify(launchCounts));
       report.push("difficulty tiers: " + JSON.stringify(tiers) + "; expert launches: " + JSON.stringify(launchCounts));
       const oneShot = playable.filter((a) => a.expertLaunches === 1).map((a) => name(a.id));
       report.push("cleared by one perfect shot (will need tuning or par): " + oneShot.join(", "));
 
       let refused = false;
-      try { buildPlayableLevel("Ori", catalog); } catch (e) { refused = /not playable/.test(e.message) && /Too many stars/.test(e.message); }
+      // No real constellation is unplayable now, so refusal is checked with a made-up one-star constellation.
+      const fake = { lines: new Map([...catalog.lines, ["Zzz", [[[10, 10]]]]]), info: new Map([...catalog.info, ["Zzz", { name: "Zzz", en: "Zzz", desig: "Zzz", gen: "Zzz" }]]) };
+      try { buildPlayableLevel("Zzz", fake); } catch (e) { refused = /not playable/.test(e.message) && /Too few stars/.test(e.message); }
       let unknown = false;
       try { quickAssess("Nope", catalog); } catch { unknown = true; }
       record("building a level for an unplayable constellation is refused with the reason, and an unknown id is rejected", refused && unknown);

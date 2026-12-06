@@ -60,8 +60,9 @@
         for (let i = 0; i < level.stars.length; i += 1) for (let j = i + 1; j < level.stars.length; j += 1) {
           minSeparation = Math.min(minSeparation, Math.hypot(level.stars[i].x - level.stars[j].x, level.stars[i].y - level.stars[j].y));
         }
-        record(tag + "stars are separated enough to hit one at a time", minSeparation >= 2 * starRadius + 4,
-          `closest pair ${minSeparation.toFixed(1)} units (needs ${2 * starRadius + 4})`);
+        record(tag + "the level's star size fits: no two star circles overlap, and it stays within the allowed range",
+          minSeparation >= 2 * level.starRadius - 0.01 && level.starRadius >= BOARD.minStarRadius && level.starRadius <= BOARD.starRadius,
+          `closest pair ${minSeparation.toFixed(1)} units, star radius ${level.starRadius}`);
 
         // Independent recomputation of the catalog's distinct stars and links.
         const polylines = catalog.lines.get(level.id);

@@ -52,7 +52,7 @@ dd {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
-  width: min(100%, 30rem);
+  width: min(100%, 70rem);
   min-height: 100dvh;
   margin-inline: auto;
   padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
@@ -104,21 +104,18 @@ h1 {
 }
 
 /* The board is sized from the viewport only, never from the canvas bitmap, so redrawing cannot change
-   the layout. Height is the smaller of what fits the width (9:16) and about 72% of the screen height. */
+   the layout. Width is the smaller of the column and what a 4:3 board needs to be about 72% of the screen height. */
 .board-wrap {
   display: flex;
   flex: none;
   justify-content: center;
-  height: min(calc((min(100vw, 30rem) - 1.5rem) * 16 / 9), max(18rem, 72vh));
-  height: min(calc((min(100vw, 30rem) - 1.5rem) * 16 / 9), max(18rem, 72dvh));
   padding-bottom: 0.25rem; /* room for the keyboard focus outline */
 }
 
 #board {
   display: block;
-  height: 100%;
-  max-width: 100%;
-  aspect-ratio: 360 / 640;
+  width: min(100%, calc(max(18rem, 72dvh) * 4 / 3));
+  aspect-ratio: 800 / 600;
   border: 1px solid var(--border);
   border-radius: 1rem;
   background: #060719;

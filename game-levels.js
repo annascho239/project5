@@ -3,16 +3,17 @@
 // no DOM, no physics, no randomness except a seeded generator, so a level is always the same.
 
 export const BOARD = Object.freeze({
-  width: 360,
-  height: 640,
-  starRadius: 14, // generous hit circle around each star
+  width: 800,
+  height: 600,
+  starRadius: 14, // largest hit circle around a star; dense levels shrink it (see starRadiusFor)
+  minStarRadius: 2, // smallest hit circle; two stars closer than twice this are drawn on top of each other
   ballRadius: 7,
   bumperRadius: 9,
-  launcher: Object.freeze({ x: 180, y: 600 }),
+  launcher: Object.freeze({ x: 400, y: 560 }),
   // The constellation is fitted inside this box, centered, keeping its real proportions.
-  region: Object.freeze({ left: 40, right: 320, top: 70, bottom: 410 }),
+  region: Object.freeze({ left: 60, right: 740, top: 50, bottom: 400 }),
   // Bumpers may sit anywhere in this band (never near the launcher).
-  bumperZone: Object.freeze({ top: 50, bottom: 520 }),
+  bumperZone: Object.freeze({ top: 40, bottom: 480 }),
   wallClearance: 23, // bumper edge to wall: the ball (diameter 14) can always pass
   bumperToStarClearance: 44, // center to center
   bumperToBumperClearance: 40, // center to center
@@ -142,6 +143,24 @@ function fitToRegion(points, region) {
   }));
 }
 
+// The two stars nearest each other, as a distance in board units.
+export function closestPair(stars) {
+  let closest = Infinity;
+  for (let i = 0; i < stars.length; i += 1) {
+    for (let j = i + 1; j < stars.length; j += 1) {
+      closest = Math.min(closest, Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y));
+    }
+  }
+  return closest;
+}
+
+// One rule for star size: as large as fits without the hit circles touching (1 unit to spare),
+// never above BOARD.starRadius or below BOARD.minStarRadius. Sparse constellations keep the full size.
+export function starRadiusFor(stars) {
+  const fits = closestPair(stars) / 2 - 1;
+  return Math.max(BOARD.minStarRadius, Math.min(BOARD.starRadius, fits));
+}
+
 // Bumper pegs are invented, not astronomical: they keep the ball moving. They are placed
 // deterministically and never crowd a star, a wall, or each other.
 function placeBumpers(stars, count, seedText) {
@@ -168,6 +187,7 @@ export function buildLevel(spec, catalog) {
 
   const { ordered, links } = starsAndLinks(polylines);
   const stars = fitToRegion(projectToSky(ordered), BOARD.region);
+  const starRadius = round2(starRadiusFor(stars));
   const bumpers = placeBumpers(stars, spec.bumpers, spec.id);
 
   // Catalog facts only; nothing here comes from outside the vendored data.
@@ -180,7 +200,7 @@ export function buildLevel(spec, catalog) {
     linkCount: links.length,
   };
 
-  return { id: spec.id, title: cleanText(properties.en || properties.name), stars, links, bumpers, facts };
+  return { id: spec.id, title: cleanText(properties.en || properties.name), stars, starRadius, links, bumpers, facts };
 }
 
 export function buildAllLevels(catalog) {
