@@ -73,8 +73,7 @@ function show(view, id = null, { push = true } = {}) {
   if (view !== "memory" && !session.memory) view = "memory";
   if ((view === "learn" || view === "play") && !(id && catalog.info.has(id))) view = "explore";
   if (view === "play") {
-    const entry = session.sky.find((item) => item.id === id);
-    if (!entry || entry.status !== "full" || !assess(id).playable) view = "learn";
+    if (!assess(id).playable) view = "learn"; // every constellation is playable today; this guards the rule, not the sky
   }
 
   if (current === "play" && view !== "play" && gameHandle) {
@@ -132,45 +131,37 @@ function positionText(entry) {
   return `about ${Math.round(entry.center.altitude)}° up, ${compassName(entry.center.azimuth)}`;
 }
 
-// What the player has done with a constellation. Playable ones need both steps to be discovered; the rest
-// can only be learned about, so learning is enough.
-function progressFor(id, playable) {
+// What the player has done with a constellation. A constellation is discovered once it has been both
+// played and learned about. Visibility in the sky does not matter: every constellation can be played.
+function progressFor(id) {
   const best = session.bests.get(id) ?? null;
   const learned = session.learned.has(id);
   const played = best != null;
-  return { best, played, learned, discovered: playable ? played && learned : learned, goldLine: playable ? played : learned };
+  return { best, played, learned, discovered: played && learned, goldLine: played };
 }
 
 // The note on a card or sheet that says how far along a constellation is.
-function progressNote({ playable, best, played, learned, discovered }) {
-  if (discovered) {
-    return playable
-      ? `✓ Discovered: played in ${plural(best, "launch", "launches")} and learned about`
-      : "✓ Discovered: learned about";
-  }
+function progressNote({ best, played, learned, discovered }) {
+  if (discovered) return `✓ Discovered: played in ${plural(best, "launch", "launches")} and learned about`;
   if (played) return `✓ Played in ${plural(best, "launch", "launches")}. Learn about it to discover it.`;
   if (learned) return "✓ Learned about. Play it to discover it.";
   return "";
 }
 
-function cardMarkup(entry, kind) {
+function cardMarkup(entry) {
   const { id, english, latin, assessment } = entry;
-  const progress = progressFor(id, kind === "play");
+  const progress = progressFor(id);
   const best = progress.best;
   const sub = english !== latin ? `<p class="card-sub">${escapeText(latin)}</p>` : "";
   const chips = [
     `<span class="chip">${plural(entry.starCount, "star")}</span>`,
-    kind === "play" ? `<span class="chip">${assessment.difficulty}</span>` : "",
+    `<span class="chip">${assessment.difficulty}</span>`,
     `<span class="chip">${escapeText(positionText(entry))}</span>`,
   ].join("");
   let note = "";
-  if (progress.played || progress.learned) note = `<p class="card-note card-done">${escapeText(progressNote({ playable: kind === "play", ...progress }))}</p>`;
-  else if (kind === "learn") note = `<p class="card-note">${escapeText(assessment.reason)}</p>`;
-  else if (kind === "partial") note = '<p class="card-note">Only part of it was above the horizon, so you can learn about it but not play it.</p>';
+  if (progress.played || progress.learned) note = `<p class="card-note card-done">${escapeText(progressNote(progress))}</p>`;
 
-  const playButton = kind === "play"
-    ? `<button class="button button-primary" type="button" data-action="play" data-id="${escapeText(id)}" aria-label="Play ${escapeText(english)}">${best != null ? "Play again" : "Play"}</button>`
-    : "";
+  const playButton = `<button class="button button-primary" type="button" data-action="play" data-id="${escapeText(id)}" aria-label="Play ${escapeText(english)}">${best != null ? "Play again" : "Play"}</button>`;
   return `
     <li class="constellation-card">
       <div>
@@ -186,9 +177,9 @@ function cardMarkup(entry, kind) {
     </li>`;
 }
 
-function groupMarkup({ id, title, note, entries, kind, empty }) {
+function groupMarkup({ id, title, note, entries, empty }) {
   const cards = entries.length
-    ? `<ul class="constellation-list">${entries.map((entry) => cardMarkup(entry, kind)).join("")}</ul>`
+    ? `<ul class="constellation-list">${entries.map((entry) => cardMarkup(entry)).join("")}</ul>`
     : `<p class="group-note">${escapeText(empty)}</p>`;
   return `
     <section class="group" aria-labelledby="${id}">
@@ -203,32 +194,25 @@ function renderExplore() {
   const moment = describeMoment(memory.instant, memory.place.timezone);
   const inView = session.sky.map(entryFor);
   const byName = (a, b) => a.english.localeCompare(b.english);
-  const play = inView
-    .filter((e) => e.status === "full" && e.assessment.playable)
-    .sort((a, b) => DIFFICULTY_ORDER[a.assessment.difficulty] - DIFFICULTY_ORDER[b.assessment.difficulty] || a.starCount - b.starCount || byName(a, b));
-  const learnFull = inView.filter((e) => e.status === "full" && !e.assessment.playable).sort(byName);
-  const partial = inView.filter((e) => e.status === "partial").sort(byName);
+  const easiestFirst = (a, b) => DIFFICULTY_ORDER[a.assessment.difficulty] - DIFFICULTY_ORDER[b.assessment.difficulty] || a.starCount - b.starCount || byName(a, b);
+  const full = inView.filter((e) => e.status === "full").sort(easiestFirst);
+  const partial = inView.filter((e) => e.status === "partial").sort(easiestFirst);
 
   $("#explore-summary").textContent =
     `${memory.place.label}, ${moment.dateText} at ${moment.timeText} (${moment.zoneText}). These constellations were above the horizon at that moment.`;
-  const discovered = inView.filter((e) => progressFor(e.id, e.status === "full" && e.assessment.playable).discovered).length;
+  const discovered = inView.filter((e) => progressFor(e.id).discovered).length;
   $("#explore-counts").textContent =
-    `${discovered} of ${inView.length} discovered. ${play.length} to play, ${learnFull.length} more to learn about, and ${partial.length} partly above the horizon.`;
+    `${discovered} of ${inView.length} discovered. ${full.length} fully above the horizon and ${partial.length} partly above it. You can play and learn about all of them.`;
   if (skyMap) skyMap.refresh();
   $("#explore-groups").innerHTML = [
     groupMarkup({
-      id: "group-play", title: "Ready to play", entries: play, kind: "play",
-      note: "Fully above the horizon, with stars far enough apart to aim at one at a time. Easier ones come first.",
-      empty: "None of the constellations in this sky can be played. You can still learn about them below.",
-    }),
-    groupMarkup({
-      id: "group-learn", title: "Learn only, fully in view", entries: learnFull, kind: "learn",
-      note: "Too big or too crowded to play on a phone, but you can learn about them.",
+      id: "group-full", title: "Fully above the horizon", entries: full,
+      note: "Every star was up. Easier ones come first.",
       empty: "None.",
     }),
     groupMarkup({
-      id: "group-partial", title: "Partly above the horizon", entries: partial, kind: "partial",
-      note: "Only some of their stars were up, so these are for learning only.",
+      id: "group-partial", title: "Partly above the horizon", entries: partial,
+      note: "Only some of their stars were up at that moment, but you can still play and learn about them.",
       empty: "None.",
     }),
   ].join("");
@@ -247,7 +231,7 @@ function describeForMap(id) {
   const entry = skyById.get(id);
   const { english, latin } = names(id);
   const assessment = assess(id);
-  const playable = entry.status === "full" && assessment.playable;
+  const playable = assessment.playable;
   return {
     english,
     latin,
@@ -257,8 +241,8 @@ function describeForMap(id) {
     difficulty: assessment.difficulty,
     positionText: positionText(entry),
     reason: assessment.reason,
-    ...progressFor(id, playable),
-    note: progressNote({ playable, ...progressFor(id, playable) }),
+    ...progressFor(id),
+    note: progressNote(progressFor(id)),
   };
 }
 
@@ -302,7 +286,7 @@ function renderLearn(id) {
       return [term, detail];
     }),
   );
-  const canPlay = Boolean(entry) && entry.status === "full" && assess(id).playable;
+  const canPlay = assess(id).playable;
   $("#learn-play").hidden = !canPlay;
   $("#learn-play").dataset.id = id;
   $("#learn-play").setAttribute("aria-label", `Play ${english}`);

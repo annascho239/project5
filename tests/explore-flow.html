@@ -154,8 +154,7 @@
       const chicago = { latitude: 41.85003, longitude: -87.65005 };
       const chicagoJan = new Date("2025-01-02T03:00:00Z");
       const expectedSky = visibleConstellations(catalog.lines, chicago, chicagoJan).filter((s) => s.status !== "none");
-      const expectPlay = expectedSky.filter((s) => s.status === "full" && quickAssess(s.id, catalog).playable).map((s) => s.id).sort();
-      const expectLearn = expectedSky.filter((s) => s.status === "full" && !quickAssess(s.id, catalog).playable).map((s) => s.id).sort();
+      const expectFull = expectedSky.filter((s) => s.status === "full").map((s) => s.id).sort();
       const expectPartial = expectedSky.filter((s) => s.status === "partial").map((s) => s.id).sort();
 
       await load();
@@ -222,20 +221,23 @@
       record("the summary names the place, local date and time, and zone",
         /^Chicago, Cook, Illinois, United States/.test(text("#explore-summary")) &&
         /January 1, 2025 at 9:00 PM \(CST, UTC-06:00\)/.test(text("#explore-summary")), text("#explore-summary").slice(0, 160));
-      record("the three groups hold exactly the constellations the sky engine and the playability rule say they should",
-        JSON.stringify(groupIds("group-play")) === JSON.stringify(expectPlay) && JSON.stringify(groupIds("group-learn")) === JSON.stringify(expectLearn) && JSON.stringify(groupIds("group-partial")) === JSON.stringify(expectPartial),
-        `play ${expectPlay.length}, learn-only ${expectLearn.length}, partly up ${expectPartial.length}`);
-      record("the counts line says the same as the groups", text("#explore-counts") === `0 of ${expectPlay.length + expectLearn.length + expectPartial.length} discovered. ${expectPlay.length} to play, ${expectLearn.length} more to learn about, and ${expectPartial.length} partly above the horizon.`, text("#explore-counts"));
-      const cas = cardFor("Cas", "play"), orionPlay = cardFor("Ori", "play"), orionLearn = cardFor("Ori", "learn");
-      record("Cassiopeia offers Play and Learn; Orion offers Learn only, with the reason it cannot be played",
-        !!cas && !!cardFor("Cas", "learn") && !orionPlay && !!orionLearn && /Too many stars/.test(orionLearn.closest(".constellation-card").textContent), orionLearn.closest(".constellation-card").textContent.replace(/\s+/g, " ").trim().slice(0, 120));
-      const playButtons = $$(`${group("group-play")} button[data-action="play"]`);
+      record("the two groups hold exactly the constellations the sky engine says are fully and partly above the horizon",
+        JSON.stringify(groupIds("group-full")) === JSON.stringify(expectFull) && JSON.stringify(groupIds("group-partial")) === JSON.stringify(expectPartial),
+        `fully up ${expectFull.length}, partly up ${expectPartial.length}`);
+      const totalInSky = expectFull.length + expectPartial.length;
+      record("the counts line says the same as the groups", text("#explore-counts") === `0 of ${totalInSky} discovered. ${expectFull.length} fully above the horizon and ${expectPartial.length} partly above it. You can play and learn about all of them.`, text("#explore-counts"));
+      const orionLearn = cardFor("Ori", "learn");
+      record("every constellation offers Play and Learn, including dense ones like Orion and partly visible ones",
+        !!cardFor("Cas", "play") && !!cardFor("Cas", "learn") && !!cardFor("Ori", "play") && !!orionLearn &&
+        $$("#explore-groups .constellation-card").every((card) => card.querySelector('button[data-action="play"]') && card.querySelector('button[data-action="learn"]')),
+        `${$$('#explore-groups button[data-action="play"]').length} Play buttons for ${totalInSky} constellations`);
+      const playButtons = $$(`${group("group-full")} button[data-action="play"]`);
       const labels = $$("#explore-groups button[data-action]").map((b) => b.getAttribute("aria-label"));
       record("every button has a unique name that includes its constellation, and is at least 44px tall",
         new Set(labels).size === labels.length && labels.every(Boolean) && $$("#explore-groups button").every((b) => b.getBoundingClientRect().height >= 44), `${labels.length} buttons; e.g. "${labels[0]}"`);
       const difficulties = playButtons.map((b) => quickAssess(b.dataset.id, catalog).difficulty);
       const rank = { Easy: 0, Medium: 1, Hard: 2 };
-      record("playable constellations are listed easiest first", difficulties.every((d, i) => i === 0 || rank[d] >= rank[difficulties[i - 1]]), [...new Set(difficulties)].join(" → "));
+      record("constellations are listed easiest first within the fully visible group", difficulties.every((d, i) => i === 0 || rank[d] >= rank[difficulties[i - 1]]), [...new Set(difficulties)].join(" → "));
       record("the partly-visible cards say how many stars were up", /\d+ of \d+ stars above the horizon/.test($(`${group("group-partial")} .constellation-card`).textContent), $(`${group("group-partial")} .constellation-card`).textContent.replace(/\s+/g, " ").trim().slice(0, 100));
       record("no horizontal overflow on the explore list", doc.documentElement.scrollWidth <= win.innerWidth);
 
@@ -245,17 +247,16 @@
       const shownRows = $$("#learn-facts dt").map((dt) => [dt.textContent, dt.nextElementSibling.textContent]);
       record("Learn shows Orion with focus on its heading, and exactly the rows the facts module computes for this sky",
         shown().join() === "learn" && doc.activeElement.id === "learn-heading" && /^Orion/.test(text("#learn-heading")) && JSON.stringify(shownRows) === JSON.stringify(orion), `${shownRows.length} rows; ${shownRows.find((r) => r[0] === "Brightest star in the pattern")?.[1]}`);
-      record("Orion cannot be played from Learn, and the magnitude note and credits are shown", $("#learn-play").hidden && /smaller numbers are brighter/.test(text(".learn-note")) && /vendor\/THIRD_PARTY\.md/.test($(".site-footer a[href$='THIRD_PARTY.md']").getAttribute("href")));
+      record("Orion can be played from Learn, and the magnitude note and credits are shown", !$("#learn-play").hidden && /smaller numbers are brighter/.test(text(".learn-note")) && /vendor\/THIRD_PARTY\.md/.test($(".site-footer a[href$='THIRD_PARTY.md']").getAttribute("href")));
       $("#learn-back").click();
       record("Back to constellations returns to the list with focus on the Learn button that opened it", shown().join() === "explore" && doc.activeElement === cardFor("Ori", "learn"), `focus: ${doc.activeElement.getAttribute("aria-label")}`);
-      const totalInSky = expectPlay.length + expectLearn.length + expectPartial.length;
-      record("opening Learn on Orion, which cannot be played, makes it discovered: its card says so and the count goes up",
-        /✓ Discovered: learned about/.test(cardFor("Ori", "learn").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`1 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
+      record("learning about Orion alone says to play it, and is not yet counted as discovered",
+        /✓ Learned about\. Play it to discover it\./.test(cardFor("Ori", "learn").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`0 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
       cardFor("Cas", "learn").click();
       record("a playable constellation's Learn screen offers Play this constellation", shown().join() === "learn" && !$("#learn-play").hidden && $("#learn-play").getAttribute("aria-label") === "Play Cassiopeia");
       $("#learn-back-top").click();
-      record("a playable constellation that has only been learned about says to play it, and is not yet counted as discovered",
-        /✓ Learned about\. Play it to discover it\./.test(cardFor("Cas", "play").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`1 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
+      record("a constellation that has only been learned about says to play it, and is not yet counted as discovered",
+        /✓ Learned about\. Play it to discover it\./.test(cardFor("Cas", "play").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`0 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
 
       // ===== Play =====
       cardFor("Cas", "play").click();
@@ -275,7 +276,7 @@
       await sleep(100);
       const casCard = cardFor("Cas", "play").closest(".constellation-card");
       record("back on the list, Cassiopeia is marked discovered with its launch count, the count line goes up, its button now says Play again, and focus returns to it",
-        shown().join() === "explore" && /✓ Discovered: played in \d+ launch(es)? and learned about/.test(casCard.textContent) && text("#explore-counts").startsWith(`2 of ${totalInSky} discovered.`) && cardFor("Cas", "play").textContent.trim() === "Play again" && doc.activeElement === cardFor("Cas", "play") && $$("#board").length === 0,
+        shown().join() === "explore" && /✓ Discovered: played in \d+ launch(es)? and learned about/.test(casCard.textContent) && text("#explore-counts").startsWith(`1 of ${totalInSky} discovered.`) && cardFor("Cas", "play").textContent.trim() === "Play again" && doc.activeElement === cardFor("Cas", "play") && $$("#board").length === 0,
         `${casCard.textContent.replace(/\s+/g, " ").trim().slice(0, 90)}; boards left: ${$$("#board").length}`);
 
       cardFor("UMi", "play").click();
@@ -285,8 +286,8 @@
       await sleep(100);
       $("#win-panel button[data-action='back']").click();
       await sleep(100);
-      record("a playable constellation that has only been played says to learn about it, and is not yet counted as discovered",
-        /✓ Played in \d+ launch(es)?\. Learn about it to discover it\./.test(cardFor("UMi", "play").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`2 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
+      record("a constellation that has only been played says to learn about it, and is not yet counted as discovered",
+        /✓ Played in \d+ launch(es)?\. Learn about it to discover it\./.test(cardFor("UMi", "play").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`1 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
       cardFor("UMi", "play").click();
       await sleep(100);
       $("#view-play [data-action='back']").click();
@@ -300,10 +301,10 @@
       type("#local-time", "03:00");
       submit(); await waitFor(() => shown().join() === "explore", 10000); await sleep(100);
       const lateSky = visibleConstellations(catalog.lines, chicago, new Date("2025-01-01T09:00:00Z")).filter((s) => s.status !== "none"); // 3 AM on Jan 1 (CST)
-      const lateFullPlay = lateSky.filter((s) => s.status === "full" && quickAssess(s.id, catalog).playable).map((s) => s.id).sort();
+      const lateFull = lateSky.filter((s) => s.status === "full").map((s) => s.id).sort();
       record("exploring again at 3 AM gives the 3 AM sky, while Cassiopeia stays discovered",
-        JSON.stringify(groupIds("group-play")) === JSON.stringify(lateFullPlay) && JSON.stringify(lateFullPlay) !== JSON.stringify(expectPlay) && /✓ Discovered/.test(cardFor("Cas", "play").closest(".constellation-card").textContent),
-        `${lateFullPlay.length} playable at 3 AM versus ${expectPlay.length} at 9 PM`);
+        JSON.stringify(groupIds("group-full")) === JSON.stringify(lateFull) && JSON.stringify(lateFull) !== JSON.stringify(expectFull) && /✓ Discovered/.test(cardFor("Cas", "play").closest(".constellation-card").textContent),
+        `${lateFull.length} fully up at 3 AM versus ${expectFull.length} at 9 PM`);
       type("#local-time", "21:00");
 
       // ===== The browser's Back button =====

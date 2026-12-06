@@ -2,8 +2,8 @@
 // up from there. Drag to look around, pinch / wheel / buttons to zoom, tap a constellation to select it.
 // The maths is in sky-projection.js (tested). This file draws and handles input.
 //
-// Non-colour cues: playable constellations have solid lines and a ▶ in their label; learn-only ones have
-// dashed lines; gold ones are played (or learned, when they cannot be played), ✓ marks learned, and discovered ones glow. The card list on the same page is the accessible alternative,
+// Non-colour cues: playable constellations have solid lines and a ▶ in their label; gold ones are played,
+// ✓ marks learned, and discovered ones glow. The card list on the same page is the accessible alternative,
 // and the arrow keys, + and -, [ and ] work on the map itself.
 
 import { constellationStars, greenwichSiderealDegrees } from "./sky-engine.js";
@@ -42,7 +42,6 @@ const plural = (count, word, many = `${word}s`) => `${count} ${count === 1 ? wor
 const TEMPLATE = `
   <p id="sky-legend" class="sky-legend">
     <span class="legend-item"><span class="legend-line legend-playable" aria-hidden="true"></span>▶ solid: playable</span>
-    <span class="legend-item"><span class="legend-line legend-learn" aria-hidden="true"></span>dashed: learn only</span>
     <span class="legend-item"><span class="legend-line legend-filled" aria-hidden="true"></span>gold: played or learned</span>
     <span class="legend-item">✓ learned · glow: discovered</span>
   </p>
@@ -347,7 +346,6 @@ export function mountSkyMap(root, options) {
     ].join("");
     let note = "";
     if (state.note) note = `<p class="card-note card-done">${escapeText(state.note)}</p>`;
-    else if (state.status === "partial") note = '<p class="card-note">Only part of it was above the horizon, so you can learn about it but not play it.</p>';
     else if (!state.playable) note = `<p class="card-note">${escapeText(state.reason)}</p>`;
 
     sheet.innerHTML = `
@@ -373,7 +371,7 @@ export function mountSkyMap(root, options) {
     requestDraw();
     if (id && announceIt) {
       const state = options.describe(id);
-      announce(`${state.english} selected. ${state.playable ? "You can play it or learn about it." : state.status === "partial" ? "Partly above the horizon: learn only." : "Learn only."}`);
+      announce(`${state.english} selected. ${state.playable ? "You can play it or learn about it." : "Learn only."}`);
     } else if (!id && announceIt) announce("Selection cleared.");
   }
 
