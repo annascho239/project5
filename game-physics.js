@@ -6,12 +6,13 @@ import { BOARD } from "./game-levels.js";
 export const PHYSICS = Object.freeze({
   speed: 420, // board units per second, constant (no gravity, no energy loss)
   step: 1 / 120, // seconds per fixed step; speed × step (3.5) is smaller than the ball radius (7), so no tunnelling
-  maxSteps: 120 * 20, // a launch that lasts 20 seconds ends on its own
-  maxBounces: 8, // a launch is spent on the bounce after this many (walls, pegs, and stars all count)
+  maxSteps: 120 * 20, // safety net only: a launch that lasts 20 seconds ends on its own
+  maxBounces: Infinity, // no bounce limit: a launch ends only at the floor (or the safety timeout below)
   maxAimDegrees: 70, // the ball always starts upward
   starsBounce: true, // stars are solid like pegs; provisional until play-testing
 });
 
+const MAX_CONTACT_PASSES = 4; // enough to settle a ball wedged between obstacles; one pass is the normal case
 const MAX_AIM = (PHYSICS.maxAimDegrees * Math.PI) / 180;
 
 // Aim angle is measured from straight up; positive leans right.
@@ -101,28 +102,40 @@ export function step(game) {
   ball.y += ball.vy * PHYSICS.step;
   ball.steps += 1;
 
-  if (bounceOffWalls(ball)) events.push({ type: "bounce", kind: "wall" });
-
-  for (const bumper of game.level.bumpers) {
-    if (collideCircle(ball, bumper.x, bumper.y, BOARD.bumperRadius)) events.push({ type: "bounce", kind: "bumper" });
-  }
-
+  // Resolve contacts in a few passes: pushing the ball out of one obstacle can push it into the next
+  // (a tight gap between a peg, a star, and a wall), so repeat until a pass finds nothing solid to leave.
   // Stars are solid like pegs, except on dense levels where a star is smaller than the ball: the ball
   // passes through those and still lights them, so tight clusters cannot shield one another.
   const starsAreSolid = PHYSICS.starsBounce && game.level.starRadius >= BOARD.ballRadius;
-  game.level.stars.forEach((star, index) => {
-    const touched = starsAreSolid
-      ? collideCircle(ball, star.x, star.y, game.level.starRadius)
-      : Math.hypot(ball.x - star.x, ball.y - star.y) < BOARD.ballRadius + game.level.starRadius;
-    if (!touched) return;
-    if (starsAreSolid) events.push({ type: "bounce", kind: "star" });
-    if (!game.lit[index]) {
-      game.lit[index] = true;
-      events.push({ type: "light", index });
-    }
-  });
+  for (let pass = 0; pass < MAX_CONTACT_PASSES; pass += 1) {
+    let pushed = false;
 
-  if (bounceOffWalls(ball)) events.push({ type: "bounce", kind: "wall" });
+    if (bounceOffWalls(ball)) { events.push({ type: "bounce", kind: "wall" }); pushed = true; }
+
+    for (const bumper of game.level.bumpers) {
+      if (collideCircle(ball, bumper.x, bumper.y, BOARD.bumperRadius)) {
+        events.push({ type: "bounce", kind: "bumper" });
+        pushed = true;
+      }
+    }
+
+    game.level.stars.forEach((star, index) => {
+      const touched = starsAreSolid
+        ? collideCircle(ball, star.x, star.y, game.level.starRadius)
+        : Math.hypot(ball.x - star.x, ball.y - star.y) < BOARD.ballRadius + game.level.starRadius;
+      if (!touched) return;
+      if (starsAreSolid) {
+        events.push({ type: "bounce", kind: "star" });
+        pushed = true;
+      }
+      if (!game.lit[index]) {
+        game.lit[index] = true;
+        events.push({ type: "light", index });
+      }
+    });
+
+    if (!pushed) break;
+  }
 
   // Keep speed constant against rounding drift.
   const speed = Math.hypot(ball.vx, ball.vy);

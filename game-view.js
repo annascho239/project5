@@ -354,7 +354,7 @@ export function mountGame(root, options) {
     const { lit, total, launches } = progress(ui.game);
     const gained = newlyLit === 0 ? "No new stars lit" : `${plural(newlyLit, "new star")} lit`;
     if (reason === "won") return `${ui.game.level.title} is filled in ${plural(launches, "launch", "launches")}!`;
-    const how = reason === "bottom" ? "The ball left the board" : "The ball ran out of bounces";
+    const how = reason === "bottom" ? "The ball left the board" : "The ball ran out of time";
     return `Launch ${launches}: ${how}. ${gained}. ${lit} of ${total} stars lit.`;
   }
 
