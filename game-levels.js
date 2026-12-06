@@ -11,9 +11,9 @@ export const BOARD = Object.freeze({
   bumperRadius: 9,
   launcher: Object.freeze({ x: 400, y: 560 }),
   // The constellation is fitted inside this box, centered, keeping its real proportions.
-  region: Object.freeze({ left: 60, right: 740, top: 50, bottom: 400 }),
+  region: Object.freeze({ left: 40, right: 760, top: 40, bottom: 470 }),
   // Bumpers may sit anywhere in this band (never near the launcher).
-  bumperZone: Object.freeze({ top: 40, bottom: 480 }),
+  bumperZone: Object.freeze({ top: 40, bottom: 500 }),
   wallClearance: 23, // bumper edge to wall: the ball (diameter 14) can always pass
   bumperToStarClearance: 44, // center to center
   bumperToBumperClearance: 40, // center to center
