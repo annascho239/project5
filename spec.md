@@ -4,7 +4,7 @@
 
 ## Goal and intended experience
 
-Phase 2 proves **Inner Orbit** as a browser-based memory wallpaper maker for iPhone. A User names a memory, finds where it happened, enters its local date and approximate time, chooses Calm or Energized, and receives a full-screen map of the real constellations above that location at that moment. The same composition exports as a static iPhone 15 Pro wallpaper.
+Phase 2 proves **Outer Orbit** as a browser-based memory wallpaper maker for iPhone. A User names a memory, finds where it happened, enters its local date and approximate time, chooses Calm or Energized, and receives a full-screen map of the real constellations above that location at that moment. The same composition exports as a static iPhone 15 Pro wallpaper.
 
 The result is an astronomical interpretation, not a photograph. It does not recreate weather, terrain, buildings, light pollution, or exact naked-eye visibility.
 
@@ -161,7 +161,7 @@ When you begin this step, start a fresh chat so its transcript stays clean. For 
 
 ## Intended experience
 
-Phase 2 proves the core of **Inner Orbit** as a browser-based iPhone wallpaper maker. A User can describe one to five meaningful people, places, or memories as stars, choose either a Calm or Energized mood, see the constellation update, and export the same composition as a static iPhone 15 Pro wallpaper.
+Phase 2 proves the core of **Outer Orbit** as a browser-based iPhone wallpaper maker. A User can describe one to five meaningful people, places, or memories as stars, choose either a Calm or Energized mood, see the constellation update, and export the same composition as a static iPhone 15 Pro wallpaper.
 
 The prototype should already feel understandable and personal, but Phase 2 prioritizes a reliable end-to-end result over final visual polish. It does not need accounts, saved galleries, desktop output, external images, or animated wallpaper export. Personal labels remain in the current browser session and are not sent to a server.
 

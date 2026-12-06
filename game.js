@@ -5,7 +5,7 @@ import { buildAllLevels, loadCatalog } from "./game-levels.js";
 import { mountGame } from "./game-view.js";
 
 const root = document.querySelector("#game-root");
-const homeLink = '<nav class="top-nav" aria-label="Site"><a href="index.html">&larr; Inner Orbit home</a></nav>';
+const homeLink = '<nav class="top-nav" aria-label="Site"><a href="index.html">&larr; Outer Orbit home</a></nav>';
 
 async function start() {
   let levels;

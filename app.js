@@ -18,7 +18,7 @@ const MAP_RENDER_SETTLE_MS = 100; // d3-celestial draws shortly after resize/sky
 // Constellations ranked 1..ranksShown show names (d3-celestial ranks 1-3, most to least prominent).
 // Lines and stars never change with this rule.
 const LABELS = { ranksShown: 1 };
-const EXPORT_FILE_NAME = "inner-orbit-memory-sky.png";
+const EXPORT_FILE_NAME = "outer-orbit-memory-sky.png";
 
 // The sky fills the whole wallpaper. All positions are fractions of it so preview and
 // export agree. Essential text stays inside the middle 80% and below the Lock Screen clock area.

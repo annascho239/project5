@@ -8,7 +8,7 @@ import { zonedDateTime, describeMoment } from "./memory.js";
 export const WALLPAPER_WIDTH = 1179;
 export const WALLPAPER_HEIGHT = 2556;
 export const STYLE_REFERENCE_WIDTH = 450; // wallpaper width at which the d3-celestial sizes below read well
-export const EXPORT_FILE_NAME = "inner-orbit-memory-sky.png";
+export const EXPORT_FILE_NAME = "outer-orbit-memory-sky.png";
 
 // Constellations ranked 1..ranksShown show names (d3-celestial ranks 1-3, most to least prominent).
 // Lines and stars never change with this rule.

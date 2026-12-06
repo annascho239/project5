@@ -12,10 +12,10 @@ import { mountSkyMap } from "./sky-map.js";
 import { compassName, visibleConstellations } from "./sky-engine.js";
 
 const TITLES = {
-  memory: "Inner Orbit — Explore a night sky",
-  explore: "Your sky — Inner Orbit",
-  learn: "Learn — Inner Orbit",
-  play: "Play — Inner Orbit",
+  memory: "Outer Orbit — Explore a night sky",
+  explore: "Your sky — Outer Orbit",
+  learn: "Learn — Outer Orbit",
+  play: "Play — Outer Orbit",
 };
 const DIFFICULTY_ORDER = { Easy: 0, Medium: 1, Hard: 2 };
 

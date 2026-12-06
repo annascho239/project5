@@ -215,7 +215,7 @@
       fillMemory({ date: "2025-01-01", time: "21:00" });
       submit(); await waitFor(() => shown().join() === "explore", 10000); await sleep(100);
       record("exploring opens the list with focus on its heading, only that screen showing, and a title that says so",
-        shown().join() === "explore" && doc.activeElement.id === "explore-heading" && doc.title === "Your sky — Inner Orbit", `shown ${shown().join()}, focus ${doc.activeElement.id}, title "${doc.title}"`);
+        shown().join() === "explore" && doc.activeElement.id === "explore-heading" && doc.title === "Your sky — Outer Orbit", `shown ${shown().join()}, focus ${doc.activeElement.id}, title "${doc.title}"`);
       record("the sky opens as a map by default, with a Map and List switch", !$("#sky-map-panel").hidden && $("#explore-groups").hidden && $("#show-map").getAttribute("aria-pressed") === "true" && $("#show-list").getAttribute("aria-pressed") === "false");
       $("#show-list").click();
       record("the List button swaps the map for the cards", $("#sky-map-panel").hidden && !$("#explore-groups").hidden && $("#show-list").getAttribute("aria-pressed") === "true");
