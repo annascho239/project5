@@ -531,3 +531,25 @@ for the Developer to complete (director approval, peer review, reflection).
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 
 ------------------------------------------------------------
+commit 5ab3f8a707906e20807c843e6484c6730ea73bef
+Author: anna-s-c
+Date:   2026-12-07 16:17:24 -0600
+
+Update the commit log to include the breakdown commit
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit fa012bc426629c32edf06bd4a1b53fba61ebc386
+Author: anna-s-c
+Date:   2026-12-07 16:29:57 -0600
+
+Finish the breakdown, add the brochure, and update the final transcript
+
+Fills in the Studio director approval, peer review, and reflection sections
+and rebuilds breakdown.pdf. Adds the Outer Orbit brochure (rebuilt from the
+UT template) and the template it follows.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
