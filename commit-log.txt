@@ -519,3 +519,15 @@ The trail is stored in history state so the browser Back button agrees.
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 
 ------------------------------------------------------------
+commit cb72b205a475425cf4c69db1fca766917b438f10
+Author: anna-s-c
+Date:   2026-12-07 16:17:24 -0600
+
+Add the project breakdown (PDF), commit log, and final session transcript
+
+The breakdown is drafted from the project record; three spots are marked
+for the Developer to complete (director approval, peer review, reflection).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
