@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Learn page "Around it" facts checks</title>
+  <style>
+    body { margin: 1rem; font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; background: #111; color: #eee; }
+    li[data-pass="false"] { color: #ff8a8a; }
+    li[data-pass="true"] { color: #8fe3b5; }
+    pre { white-space: pre-wrap; color: #bbb; }
+  </style>
+</head>
+<body>
+  <h1 id="summary">Running…</h1>
+  <ul id="checks"></ul>
+  <pre id="report"></pre>
+
+  <script type="module">
+    import { loadCatalog } from "../game-levels.js";
+    import { buildChartModel, loadFigureStars } from "../learn-chart.js";
+    import { LANGUAGES, adjacencyFrom, aroundRows, bestMonth, loadBorders, namedStarsText, otherNames, whereInSky } from "../learn-around.js";
+
+    const checks = document.getElementById("checks");
+    let allPassed = true;
+    function record(label, passed, detail) {
+      allPassed = allPassed && passed;
+      const item = document.createElement("li");
+      item.dataset.pass = String(passed);
+      item.textContent = (passed ? "PASS — " : "FAIL — ") + label + (detail ? ": " + detail : "");
+      checks.appendChild(item);
+    }
+    const report = [];
+
+    try {
+      const catalog = await loadCatalog("../vendor/d3-celestial/data/");
+      const figureStars = await loadFigureStars("../data/figure-stars.json");
+      const adjacency = await loadBorders("../vendor/d3-celestial/data/constellations.borders.json");
+      const ids = [...catalog.lines.keys()];
+
+      // ----- Neighbours -----
+      const unknown = [...adjacency].filter(([id, list]) => !catalog.info.has(id) || list.some((other) => !catalog.info.has(other)));
+      record("every border names only constellations that exist in the catalog", unknown.length === 0, unknown.map(([id]) => id).join(", ") || `${adjacency.size} constellations with borders`);
+      const asymmetric = [...adjacency].flatMap(([id, list]) => list.filter((other) => !(adjacency.get(other) || []).includes(id)).map((other) => `${id}-${other}`));
+      record("neighbours are mutual: if A borders B, then B borders A", asymmetric.length === 0, asymmetric.slice(0, 5).join(", ") || "all mutual");
+      const lonely = ids.filter((id) => !(adjacency.get(id) || []).length);
+      record("every constellation has at least one neighbour", lonely.length === 0, lonely.join(", ") || `${ids.length} checked`);
+      const selfBorder = [...adjacency].filter(([id, list]) => list.includes(id));
+      record("no constellation is its own neighbour", selfBorder.length === 0);
+      const same = (id, expected) => JSON.stringify(adjacency.get(id)) === JSON.stringify([...expected].sort());
+      record("known neighbours: Orion borders the Bull, Twins, Unicorn, Hare, and River; Cassiopeia borders Andromeda, the Giraffe, Cepheus, the Lizard, and Perseus",
+        same("Ori", ["Tau", "Gem", "Mon", "Lep", "Eri"]) && same("Cas", ["And", "Cam", "Cep", "Lac", "Per"]),
+        `Ori: ${adjacency.get("Ori")}; Cas: ${adjacency.get("Cas")}`);
+      const small = adjacencyFrom(["A,B", "B,C", "A,B", "C,C", "bad"]);
+      record("building neighbours from border pairs removes duplicates, self-pairs, and malformed pairs", JSON.stringify([...small]) === JSON.stringify([["A", ["B"]], ["B", ["A", "C"]], ["C", ["B"]]]), JSON.stringify([...small]));
+
+      // ----- Where and when -----
+      record("the sky region follows declination", /^Far northern/.test(whereInSky(75)) && whereInSky(40) === "Northern sky" && /^Near the celestial equator/.test(whereInSky(0)) && whereInSky(-40) === "Southern sky" && /^Far southern/.test(whereInSky(-75)));
+      const month = (id) => {
+        const stars = catalog.lines.get(id).flat();
+        const x = stars.reduce((a, [ra, dec]) => a + Math.cos(dec * Math.PI / 180) * Math.cos(ra * Math.PI / 180), 0);
+        const y = stars.reduce((a, [ra, dec]) => a + Math.cos(dec * Math.PI / 180) * Math.sin(ra * Math.PI / 180), 0);
+        return bestMonth(Math.atan2(y, x) * 180 / Math.PI);
+      };
+      record("evening months match well-known seasons: Orion in January, Leo in April, Scorpius in July, Sagittarius in August, Cassiopeia in November",
+        month("Ori") === "January" && month("Leo") === "April" && month("Sco") === "July" && month("Sgr") === "August" && month("Cas") === "November",
+        `Ori ${month("Ori")}, Leo ${month("Leo")}, Sco ${month("Sco")}, Sgr ${month("Sgr")}, Cas ${month("Cas")}`);
+      record("the month is a real month name for any right ascension, including negative and over 360°",
+        [-200, -1, 0, 90, 359.9, 360, 725].every((ra) => /^(January|February|March|April|May|June|July|August|September|October|November|December)$/.test(bestMonth(ra))));
+
+      // ----- Named stars and other languages -----
+      const orion = buildChartModel("Ori", catalog, figureStars);
+      const antlia = buildChartModel("Ant", catalog, figureStars);
+      record("named stars: Orion says 11 of 23 with the brightest first; Antlia says none", /^11 of its 23 stars have names, brightest first: Rigel, Betelgeuse, Bellatrix, and 8 more\.$/.test(namedStarsText(orion)) && /^None of its \d+ stars has a common name/.test(namedStarsText(antlia)), namedStarsText(orion));
+      const orionNames = otherNames(catalog.info.get("Ori"));
+      record("other-language names skip ones spelled like the English name or each other, and never show an empty one",
+        orionNames.every(([language, value]) => value && language) && !orionNames.some(([, value]) => value === "Orion") && new Set(orionNames.map(([, v]) => v)).size === orionNames.length,
+        orionNames.map(([l, v]) => `${l}: ${v}`).join(" · "));
+
+      // ----- Every constellation -----
+      const bad = [];
+      let rowCount = 0;
+      for (const id of ids) {
+        const model = buildChartModel(id, catalog, figureStars);
+        const rows = aroundRows(id, catalog, adjacency, model);
+        const labels = rows.map((r) => r.label);
+        if (!["Where in the sky", "Best time to see it", "Named stars", "Neighbours"].every((l) => labels.includes(l))) bad.push(`${id}: missing row`);
+        for (const row of rows) {
+          rowCount += 1;
+          const text = row.text ?? row.neighbours.map((n) => n.english).join(" ");
+          if (!text || /undefined|NaN|null|\[object/.test(text)) bad.push(`${id}/${row.label}: "${text}"`);
+          if (row.neighbours && row.neighbours.some((n) => !catalog.info.has(n.id) || !n.english)) bad.push(`${id}: bad neighbour`);
+        }
+      }
+      record("all 88 constellations produce clean rows: where, when, named stars, neighbours (with real names), and other languages when they differ", bad.length === 0, bad.slice(0, 4).join("; ") || `${ids.length} constellations, ${rowCount} rows`);
+
+      const without = aroundRows("Ori", catalog, null, null).map((r) => r.label);
+      record("without the star data or borders, the tab still builds from the rest", !without.includes("Named stars") && !without.includes("Neighbours") && without.includes("Where in the sky"), without.join(", "));
+
+      const sample = aroundRows("Ori", catalog, adjacency, orion);
+      report.push("Orion:\n  " + sample.map((r) => `${r.label}: ${r.text ?? r.neighbours.map((n) => n.english).join(", ")}`).join("\n  "));
+      const crux = aroundRows("Cru", catalog, adjacency, buildChartModel("Cru", catalog, figureStars));
+      report.push("Southern Cross:\n  " + crux.map((r) => `${r.label}: ${r.text ?? r.neighbours.map((n) => n.english).join(", ")}`).join("\n  "));
+      report.push(`languages offered: ${LANGUAGES.map(([l]) => l).join(", ")}`);
+    } catch (error) {
+      record("test run completed", false, error && error.stack ? error.stack : String(error));
+    }
+    document.getElementById("report").textContent = report.join("\n");
+    document.getElementById("summary").textContent = "DONE " + (allPassed ? "PASS" : "FAIL");
+  </script>
+</body>
+</html>

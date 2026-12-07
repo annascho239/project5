@@ -6,6 +6,7 @@ import { loadCatalog } from "./game-levels.js";
 import { mountGame } from "./game-view.js";
 import { buildPlayableLevel, quickAssess } from "./game-pool.js";
 import { learnRows, loadStarFacts } from "./learn-facts.js";
+import { aroundRows, loadBorders } from "./learn-around.js";
 import { buildChartModel, loadFigureStars } from "./learn-chart.js";
 import { mountLearnChart } from "./learn-chart-view.js";
 import { describeMoment } from "./memory.js";
@@ -53,6 +54,7 @@ let skyMap = null;
 const skyById = new Map(); // id → the sky entry for this memory
 let catalog = null;
 let figureStars = null; // data for the Learn page star chart; the page works without it
+let adjacency = null; // id → neighbouring ids, for the Around it tab; the page works without it
 let starFacts = null;
 let current = null; // the view now showing
 let gameHandle = null;
@@ -290,14 +292,79 @@ function renderLearn(id) {
     }),
   );
   // The star chart is an extra: if its data could not be loaded, the facts still show without it.
-  $("#learn-chart").hidden = !figureStars;
-  if (figureStars) mountLearnChart($("#learn-chart"), buildChartModel(id, catalog, figureStars));
+  const chartModel = figureStars ? buildChartModel(id, catalog, figureStars) : null;
+  $("#learn-chart").hidden = !chartModel;
+  if (chartModel) mountLearnChart($("#learn-chart"), chartModel);
+
+  renderAround(id, chartModel);
+  selectLearnTab("facts"); // every constellation opens on the Facts tab
 
   const canPlay = assess(id).playable;
   $("#learn-play").hidden = !canPlay;
   $("#learn-play").dataset.id = id;
   $("#learn-play").setAttribute("aria-label", `Play ${english}`);
 }
+
+// The "Around it" tab: where it is, when to see it, its named stars, its neighbours, and other names.
+// Each neighbour is a button that opens that constellation's Learn page.
+function renderAround(id, chartModel) {
+  const rows = aroundRows(id, catalog, adjacency, chartModel);
+  $("#learn-around").replaceChildren(
+    ...rows.flatMap((row) => {
+      const term = document.createElement("dt");
+      term.textContent = row.label;
+      const detail = document.createElement("dd");
+      if (row.neighbours) {
+        detail.className = "neighbour-list";
+        for (const neighbour of row.neighbours) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "neighbour-chip";
+          button.dataset.id = neighbour.id;
+          button.textContent = neighbour.english;
+          button.setAttribute("aria-label", `Learn about ${neighbour.english}, a neighbour of ${names(id).english}`);
+          detail.append(button);
+        }
+        if (row.neighbours.length === 0) detail.textContent = "None listed in the catalog.";
+      } else {
+        detail.textContent = row.text;
+      }
+      return [term, detail];
+    }),
+  );
+}
+
+$("#learn-around").addEventListener("click", (event) => {
+  const chip = event.target.closest(".neighbour-chip");
+  if (!chip) return;
+  returnTo = { id: chip.dataset.id, action: "learn" };
+  show("learn", chip.dataset.id);
+});
+
+// Facts / Around it tabs: click or arrow keys switch; only the selected tab is in the Tab order.
+function selectLearnTab(name, { focus = false } = {}) {
+  for (const tabName of ["facts", "around"]) {
+    const selected = tabName === name;
+    const tab = $(`#tab-${tabName}`);
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    $(`#learn-${tabName}`).hidden = !selected;
+    if (selected && focus) tab.focus();
+  }
+}
+for (const tabName of ["facts", "around"]) $(`#tab-${tabName}`).addEventListener("click", () => selectLearnTab(tabName));
+$(".learn-tabs").addEventListener("keydown", (event) => {
+  const order = ["facts", "around"];
+  const current = order.find((name) => $(`#tab-${name}`).getAttribute("aria-selected") === "true");
+  let next = null;
+  if (event.key === "ArrowRight" || event.key === "ArrowDown") next = order[(order.indexOf(current) + 1) % order.length];
+  else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = order[(order.indexOf(current) + order.length - 1) % order.length];
+  else if (event.key === "Home") next = order[0];
+  else if (event.key === "End") next = order[order.length - 1];
+  if (!next) return;
+  event.preventDefault();
+  selectLearnTab(next, { focus: true });
+});
 
 $("#learn-play").addEventListener("click", () => show("play", $("#learn-play").dataset.id));
 $("#learn-back").addEventListener("click", () => show("explore"));
@@ -387,6 +454,11 @@ async function start() {
     figureStars = await loadFigureStars();
   } catch {
     figureStars = null;
+  }
+  try {
+    adjacency = await loadBorders();
+  } catch {
+    adjacency = null;
   }
   loadStatus.hidden = true;
   memoryForm = mountMemoryForm(views.memory, { onExplore: startExploring });

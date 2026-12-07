@@ -44,7 +44,12 @@
           <div class="learn-text">
             <h2 id="learn-heading" tabindex="-1"></h2>
             <p id="learn-lede" class="lede"></p>
-            <dl id="learn-facts" class="facts facts-wide"></dl>
+            <div class="learn-tabs" role="tablist" aria-label="About this constellation">
+              <button type="button" role="tab" id="tab-facts" class="learn-tab" aria-selected="true" aria-controls="learn-facts" tabindex="0">Facts</button>
+              <button type="button" role="tab" id="tab-around" class="learn-tab" aria-selected="false" aria-controls="learn-around" tabindex="-1">Around it</button>
+            </div>
+            <dl id="learn-facts" class="facts facts-wide learn-panel" role="tabpanel" aria-labelledby="tab-facts"></dl>
+            <dl id="learn-around" class="facts facts-wide learn-panel" role="tabpanel" aria-labelledby="tab-around" hidden></dl>
             <div class="view-actions">
               <button id="learn-play" class="button button-primary" type="button">Play this constellation</button>
               <button id="learn-back" class="button" type="button">Back to constellations</button>

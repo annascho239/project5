@@ -134,11 +134,11 @@ export function learnRows(id, catalog, starFacts, sky = null) {
   const facts = constellationFacts(id, catalog, starFacts);
   const rows = [["Latin name", facts.latin]];
   if (facts.english !== facts.latin) rows.push(["Common name", facts.english]);
+  // The genitive form and line count are still in constellationFacts (the game's win panel uses them),
+  // but they are not shown here: most people find them less useful than the rows below and the Around it tab.
   rows.push(
     ["IAU abbreviation", facts.abbreviation],
-    ["Genitive form (used in star designations)", facts.genitive],
     ["Stars in this pattern", String(facts.starCount)],
-    ["Lines connecting them", String(facts.linkCount)],
   );
   if (facts.brightest) rows.push(["Brightest star in the pattern", `${facts.brightest.label}, magnitude ${facts.brightest.magnitude}`]);
   rows.push(["Size on the sky", `about ${Math.round(facts.spanDegrees)}° across`]);

@@ -189,7 +189,7 @@
       const dayDifference = rowMap("Ori", { ...chicagoSky, date: new Date("2025-01-02T11:00:00Z") })["Highest point that day"];
       record("a highest-point time on another calendar day names that day", /on Jan \d+$/.test(dayDifference) || /^Around \d/.test(dayDifference), dayDifference);
 
-      const allowed = new Set(["Latin name", "Common name", "IAU abbreviation", "Genitive form (used in star designations)", "Stars in this pattern", "Lines connecting them",
+      const allowed = new Set(["Latin name", "Common name", "IAU abbreviation", "Stars in this pattern",
         "Brightest star in the pattern", "Size on the sky", "From your latitude", "In your sky then", "Highest point that day"]);
       let badLabels = 0, badValues = 0, rowCount = 0;
       const forbidden = /myth|legend|god|goddess|story|named after|ancient|greek|roman|hero|monster/i;

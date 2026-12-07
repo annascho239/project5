@@ -1039,3 +1039,68 @@ body.sky-full {
     font-size: 0.72rem;
   }
 }
+
+/* ---------- Learn: Facts / Around it tabs and neighbour chips ---------- */
+
+.learn-tabs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.learn-tab {
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.learn-tab:hover {
+  color: var(--ink);
+}
+
+.learn-tab[aria-selected="true"] {
+  border-color: var(--violet);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+/* A tab panel is a grid, which would otherwise override the hidden attribute. */
+.learn-panel[hidden] {
+  display: none;
+}
+
+.neighbour-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.neighbour-chip {
+  min-height: 2rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(156, 140, 255, 0.12);
+  color: var(--violet-bright);
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.neighbour-chip:hover {
+  background: rgba(156, 140, 255, 0.28);
+  color: var(--ink);
+}
+
+@media (min-width: 64rem) {
+  /* Both tabs take the same space, so switching tabs does not move the buttons below. */
+  .view-learn .learn-panel {
+    min-height: 15.5rem;
+    align-content: start;
+  }
+}

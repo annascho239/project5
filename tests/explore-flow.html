@@ -260,6 +260,23 @@
         /✓ Learned about\. Play it to discover it\./.test(cardFor("Ori", "learn").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`0 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
       cardFor("Cas", "learn").click();
       record("a playable constellation's Learn screen offers Play this constellation", shown().join() === "learn" && !$("#learn-play").hidden && $("#learn-play").getAttribute("aria-label") === "Play Cassiopeia");
+      // Facts / Around it tabs and tappable neighbours (still on Cassiopeia's Learn screen)
+      const tabsAtStart = [$("#tab-facts").getAttribute("aria-selected"), $("#tab-around").getAttribute("aria-selected"), $("#learn-facts").hidden, $("#learn-around").hidden].join();
+      $("#tab-around").click();
+      const aroundLabels = $$("#learn-around dt").map((dt) => dt.textContent);
+      const chipNames = $$("#learn-around .neighbour-chip").map((b) => b.textContent).sort();
+      record("Learn opens on Facts; the Around it tab shows where, when, named stars, neighbours, and Cassiopeia's five neighbours as buttons",
+        tabsAtStart === "true,false,false,true" && $("#learn-facts").hidden && !$("#learn-around").hidden && $("#tab-around").getAttribute("aria-selected") === "true" && $("#tab-around").tabIndex === 0 && $("#tab-facts").tabIndex === -1 &&
+        ["Where in the sky", "Best time to see it", "Named stars", "Neighbours"].every((l) => aroundLabels.includes(l)) && chipNames.join() === ["Andromeda", "Cepheus", "Giraffe", "Lizard", "Perseus"].join(),
+        `${aroundLabels.join(" / ")}; chips: ${chipNames.join(", ")}`);
+      $("#tab-around").dispatchEvent(new win.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+      const afterArrow = $("#tab-facts").getAttribute("aria-selected") === "true" && !$("#learn-facts").hidden && $("#learn-around").hidden && doc.activeElement.id === "tab-facts";
+      record("the arrow keys switch between the tabs and move focus with them", afterArrow);
+      $("#tab-around").click();
+      $$("#learn-around .neighbour-chip").find((b) => b.textContent === "Perseus").click();
+      record("choosing a neighbour opens its Learn screen on the Facts tab, with its own chart",
+        shown().join() === "learn" && /^Perseus/.test(text("#learn-heading")) && $("#tab-facts").getAttribute("aria-selected") === "true" && !$("#learn-facts").hidden && $("#learn-around").hidden && $$("#learn-chart .chart-star").length > 0,
+        `${text("#learn-heading")}, ${$$("#learn-chart .chart-star").length} stars`);
       $("#learn-back-top").click();
       record("a constellation that has only been learned about says to play it, and is not yet counted as discovered",
         /✓ Learned about\. Play it to discover it\./.test(cardFor("Cas", "play").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`0 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
