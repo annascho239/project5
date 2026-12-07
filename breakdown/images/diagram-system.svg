@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How Outer Orbit works</title>
+  <desc>Bundled star and constellation data feed a sky engine. The player's place and time go through the sky engine to the Explore screen, which opens Learn pages and the Play game. Session memory holds launches and what has been learned.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff8078"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="640" rx="18" fill="#0b0d2a"/>
+
+  <!-- Input -->
+  <rect x="350" y="24" width="300" height="76" rx="12" fill="#1b2060" stroke="#9c8cff" stroke-width="1.5"/>
+  <text x="500" y="54" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">Place + date and time</text>
+  <text x="500" y="78" text-anchor="middle" fill="#c6bcff" font-size="14">memory-form.js</text>
+  <rect x="700" y="30" width="280" height="64" rx="12" fill="none" stroke="#c6bcff" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="840" y="56" text-anchor="middle" fill="#e8e4ff" font-size="14.5" font-weight="600">Open-Meteo place search</text>
+  <text x="840" y="76" text-anchor="middle" fill="#c6bcff" font-size="13">the only network call</text>
+  <line x1="650" y1="62" x2="698" y2="62" stroke="#c6bcff" stroke-width="1.5" stroke-dasharray="5 4"/>
+
+  <!-- Bundled data -->
+  <text x="20" y="128" fill="#c6bcff" font-size="13" font-weight="700" letter-spacing="1">BUNDLED DATA, LOADED IN THE PAGE</text>
+  <g fill="#151a4a" stroke="#6f66c9" stroke-width="1.3">
+    <rect x="20" y="142" width="300" height="64" rx="10"/>
+    <rect x="20" y="220" width="300" height="64" rx="10"/>
+    <rect x="20" y="298" width="300" height="64" rx="10"/>
+  </g>
+  <g fill="#fff" font-size="15" font-weight="650">
+    <text x="36" y="168">Star table</text>
+    <text x="36" y="246">Constellation lines, names, borders</text>
+    <text x="36" y="324">Star names and brightness</text>
+  </g>
+  <g fill="#b9b6e8" font-size="13">
+    <text x="36" y="189">stars-compact.json</text>
+    <text x="36" y="267">d3-celestial data (IAU charts)</text>
+    <text x="36" y="345">figure-stars.json, made by tools/</text>
+  </g>
+
+  <!-- Sky engine -->
+  <rect x="350" y="158" width="300" height="100" rx="12" fill="#1b2060" stroke="#9c8cff" stroke-width="1.5"/>
+  <text x="500" y="188" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">Sky engine</text>
+  <text x="500" y="210" text-anchor="middle" fill="#c6bcff" font-size="13.5">sky-engine.js · sky-projection.js</text>
+  <text x="500" y="236" text-anchor="middle" fill="#e8e4ff" font-size="13.5">Which stars are up, and where?</text>
+
+  <!-- Explore -->
+  <rect x="350" y="316" width="300" height="86" rx="12" fill="#1b2060" stroke="#ff8078" stroke-width="1.8"/>
+  <text x="500" y="348" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">Explore</text>
+  <text x="500" y="370" text-anchor="middle" fill="#c6bcff" font-size="13.5">explore.js · sky-map.js</text>
+  <text x="500" y="390" text-anchor="middle" fill="#e8e4ff" font-size="13.5">Sky map or list of constellations</text>
+
+  <!-- Learn and Play -->
+  <rect x="50" y="462" width="420" height="100" rx="12" fill="#1b2060" stroke="#9c8cff" stroke-width="1.5"/>
+  <text x="260" y="492" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">Learn</text>
+  <text x="260" y="514" text-anchor="middle" fill="#c6bcff" font-size="13">learn-facts.js · learn-around.js · learn-chart.js</text>
+  <text x="260" y="538" text-anchor="middle" fill="#e8e4ff" font-size="13.5">Facts, neighbours, and a tappable star chart</text>
+
+  <rect x="530" y="462" width="420" height="100" rx="12" fill="#1b2060" stroke="#9c8cff" stroke-width="1.5"/>
+  <text x="740" y="492" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">Play</text>
+  <text x="740" y="514" text-anchor="middle" fill="#c6bcff" font-size="12.5">game-levels · game-pool · game-physics · game-view</text>
+  <text x="740" y="538" text-anchor="middle" fill="#e8e4ff" font-size="13.5">A level built from the constellation's real shape</text>
+
+  <!-- Session memory -->
+  <rect x="240" y="592" width="520" height="36" rx="10" fill="#0b0d2a" stroke="#c6bcff" stroke-width="1.2" stroke-dasharray="6 5"/>
+  <text x="500" y="615" text-anchor="middle" fill="#e8e4ff" font-size="13.5">Session memory (in the page only): launches · learned · discovered</text>
+
+  <!-- Arrows -->
+  <g stroke="#ff8078" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <line x1="500" y1="100" x2="500" y2="156"/>
+    <line x1="320" y1="174" x2="348" y2="188"/>
+    <line x1="320" y1="252" x2="348" y2="230"/>
+    <line x1="500" y1="258" x2="500" y2="314"/>
+    <path d="M440 402 C 400 430, 330 436, 290 460"/>
+    <path d="M560 402 C 600 430, 670 436, 710 460"/>
+    <line x1="170" y1="362" x2="170" y2="460"/>
+  </g>
+  <g stroke="#c6bcff" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#arrow)">
+    <path d="M300 562 C 310 578, 330 586, 345 590"/>
+    <path d="M700 562 C 690 578, 670 586, 655 590"/>
+  </g>
+</svg>

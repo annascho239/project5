@@ -1,0 +1,521 @@
+commit 66e9c0ff03bd88ef9a80d6c66e3bc9b8cdecae36
+Author: anna-s-c
+Date:   2026-10-29 00:41:36 -0500
+
+Initial project template
+
+------------------------------------------------------------
+commit cfbd1a1b834882b96aae83d37af3d13796c6906a
+Author: anna-s-c
+Date:   2026-10-29 00:57:06 -0500
+
+Complete Inner Orbit project pitch
+
+------------------------------------------------------------
+commit 9bf4dbb8733f17cbd297bfe258017440b8157a66
+Author: anna-s-c
+Date:   2026-10-29 01:00:41 -0500
+
+Save pitch session transcript
+
+------------------------------------------------------------
+commit 6f0fb18ff8c07f8b07d85259baa31c3785276e69
+Author: anna-s-c
+Date:   2026-11-09 19:26:30 -0600
+
+Build real-sky memory wallpaper app (Phase 2 checkpoints 1-3)
+
+Replace the generated-star prototype with a memory form (title, Open-Meteo
+place search, Luxon place-local time with DST handling, Calm/Energized) and a
+full-bleed d3-celestial sky composed into one preview/export pipeline that
+exports a 1179x2556 PNG. Vendors pinned d3-celestial, D3 v3, Luxon with
+licenses. Adds headless-browser test pages for checkpoints 1-3.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 76292ee3e5d4910a95036bfdbb6cd27e3e1b05f8
+Author: anna-s-c
+Date:   2026-11-09 19:26:30 -0600
+
+Document real-sky direction, test evidence, and Phase 2 milestone handoff
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 9d661e38eed28759d1584458bb46da86d2d73ae3
+Author: anna-s-c
+Date:   2026-11-09 19:38:55 -0600
+
+Record Developer's iPhone 15 Pro test results for Phase 2
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit bd3f785de8cac617383ca357b607e1776d4cc5c9
+Author: anna-s-c
+Date:   2026-11-09 19:41:52 -0600
+
+Save Phase 2 session transcript
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit ac5d9f556ebb231dd85d03335f091cf9ce34f329
+Author: anna-s-c
+Date:   2026-11-16 16:01:44 -0600
+
+Add Star Launcher game: levels, physics, and play screen (Phase 3 checkpoints 1-3)
+
+Constellation launcher on a separate page: three catalog constellations
+(Cassiopeia, Little Dipper, Swan) projected to a portrait board, a
+deterministic fixed-step ball with an 8-bounce limit, touch and keyboard
+aiming, and an instant-result mode for reduced motion. Adds browser tests
+for levels, physics, and the play screen.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 6d464eaab2f28e2cb11eff2bb165de2fb75fb82d
+Author: anna-s-c
+Date:   2026-11-16 16:01:44 -0600
+
+Record Phase 3 launcher-game plan, decisions, and test evidence
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 837bc1d4ef5a233c6645e079485e0abf840839f1
+Author: anna-s-c
+Date:   2026-11-16 16:30:29 -0600
+
+Add win panel, session bests, and level progression (Phase 3 checkpoint 4)
+
+Winning a level shows catalog facts only (Latin and common name, IAU
+abbreviation, genitive form, star and line counts), the launch count, and the
+best this session. Next level and Play again buttons; all levels stay open.
+Bests live in memory only. Adds a real-time browser suite that plays every
+level to a win, and fixes a stale hidden-button size check.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 3cef582c1c22f684e109e17b82fde34b1201d664
+Author: anna-s-c
+Date:   2026-11-16 16:30:29 -0600
+
+Record checkpoint 4 results and corrected check counts
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit d33a540b9121c3ae2ac667e8044a478b83efab0e
+Author: anna-s-c
+Date:   2026-11-16 16:41:49 -0600
+
+Add a landing page; move the wallpaper maker to wallpaper.html
+
+The front page now offers Star Launcher (play.html) and Memory Sky Wallpaper
+(wallpaper.html), with a privacy note and credits link. The game links back
+to the front page and the wallpaper maker's logo links home. Adds a front-page
+test suite and points the wallpaper tests at the new path.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit afe5193c919c843e7efb68e61dd2c9cb884b5f44
+Author: anna-s-c
+Date:   2026-11-16 16:41:49 -0600
+
+Document the new front page and the wallpaper maker's new address
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit ced4065039d76aa44dcd56228acd4c050aa6acda
+Author: anna-s-c
+Date:   2026-11-16 17:36:34 -0600
+
+Fix the wallpaper sky being drawn for the wrong time of night
+
+d3-celestial converts the date through a form that uses the browser's own UTC
+offset, but the app passed the place's offset. The sky was rotated by the
+difference: 104 degrees for Sydney seen from a Chicago browser, 15 degrees for
+a Chicago memory on a different daylight-saving date. Pass the browser's
+current offset instead (zero error in 40 place/date/browser-zone cases).
+Adds a regression test comparing the drawn zenith with an independent
+sidereal-time calculation; it fails against the old rule.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit b51c8bbeb91071e240e313d80361acc56ff549d3
+Author: anna-s-c
+Date:   2026-11-16 17:36:34 -0600
+
+Add the sky engine: which constellations are above the horizon
+
+Pure module for sidereal time, altitude/azimuth, compass names, and
+fully/partly/not-visible classification per constellation. 48 checks in four
+browser time zones, including a cross-check against d3-celestial's own sky.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit dd09fde62de4cda38bc07c2c83ef80f727849e85
+Author: anna-s-c
+Date:   2026-11-16 17:36:34 -0600
+
+Size the game board from the viewport; add desktop verification suite
+
+The board height no longer depends on the canvas bitmap, which removed a
+ResizeObserver feedback loop and an overflow on short screens. Adds checks for
+screen sizes, rough handling, frame pacing, and text contrast.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit a1dd96ba933ec000f21046ed21c8b9698d7142f7
+Author: anna-s-c
+Date:   2026-11-16 17:36:34 -0600
+
+Document the stage B plan, the sky engine results, and the Phase 2 correction
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 20fd17ecce8101c2b9da3ec46f959d67b25abc1b
+Author: anna-s-c
+Date:   2026-11-16 17:47:46 -0600
+
+Add the playability rule and level pool for all 88 constellations
+
+Decides in code which constellations can be played (3 to 12 stars, stars at
+least 32 units apart, every star reachable) and gives a plain-language reason
+when not. 48 of 88 are playable. Tests re-derive every verdict independently
+and sample 432 skies.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 997a3adb1c9e34d355f17a7e7e8e6e6b02b620d0
+Author: anna-s-c
+Date:   2026-11-16 17:47:46 -0600
+
+Add Learn facts computed from the catalog; correct the Crux genitive
+
+Rows for a constellation's Learn view (names, counts, brightest star, size,
+and where it sits in a given sky), all from the vendored data. The brightest
+stars come from a small derived table generated by tools/make-star-facts.py
+and re-verified from the full files in tests. Corrects the catalog's genitive
+for Crux (Crucis) where the catalog is loaded.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 59762457ebaff7667f8a9af9b7178d0a0e0190b6
+Author: anna-s-c
+Date:   2026-11-16 17:47:46 -0600
+
+Record stage B checkpoints 2 and 3 in the plan
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit bd0b6915db27676e674079efe0affd47377c4ada
+Author: anna-s-c
+Date:   2026-11-16 18:05:08 -0600
+
+Turn the game into a reusable component
+
+mountGame() in game-view.js holds the whole Star Launcher screen, so play.html
+and the explore page share one implementation. play.html becomes a thin shell.
+All existing game checks pass unchanged.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit e1fdf2f0c2e39f3e385699e115d1ae92cab1f066
+Author: anna-s-c
+Date:   2026-11-16 18:05:08 -0600
+
+Add the explore page: memory, constellations, Learn, play, wallpaper
+
+One page with five screens so nothing the player types goes into the address
+or storage. Lists the constellations above the horizon grouped into play,
+learn-only, and partly visible; Learn shows computed facts; the wallpaper
+screen loads the sky library only when opened. Adds a 47-check flow suite.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit cd7b83a412582b38812f18ee5a9b758ef90572cc
+Author: anna-s-c
+Date:   2026-11-16 18:05:08 -0600
+
+Feature the explore page on the front page
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit adb74424f932d913cd4bb947c5704902087e2a64
+Author: anna-s-c
+Date:   2026-11-16 18:05:08 -0600
+
+Record stage B checkpoint 4 in the plan
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 988226e01812ba6fc1b1f17f11f86957879218b0
+Author: anna-s-c
+Date:   2026-11-16 18:26:35 -0600
+
+Add the sky map maths and a compact star table
+
+Pure stereographic projection for a look-around view of the sky (horizon
+frame, drag, zoom, great-circle lines, tap distance), checked against the
+verified sky engine to 0.0 degrees. A 126 KB star table derived from the full
+file by tools/make-star-table.py and re-verified in the tests.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 14047b96c9328738c0ab17486d703b952a44ca64
+Author: anna-s-c
+Date:   2026-11-16 18:26:35 -0600
+
+Show Your sky as a pannable, tappable map of the real sky
+
+Drag to look around, pinch, wheel, or buttons to zoom, tap a constellation to
+select it and play or learn. Keyboard control, solid/dashed/gold cues beyond
+colour, and a Map / List switch that keeps the cards as the accessible
+alternative. View and selection survive a trip to Play or Learn.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 5ce2f27c886f045dbbb9ef8d190eb62d0ac050f6
+Author: anna-s-c
+Date:   2026-11-16 18:26:35 -0600
+
+Record the sky map in the plan and spec
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit d90394c3cdc06d825464fca503a1498a43027fff
+Author: anna-s-c
+Date:   2026-11-30 21:40:00 -0600
+
+Make the sky map larger and more immersive on desktop
+
+On windows at least 62rem wide and 38rem tall, Your sky spans nearly the
+whole window with the heading and buttons in one compact bar, and the map
+fills the remaining height.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit e4cb1fde5bd12bca88d5057d633ff9a2bf64e3b2
+Author: anna-s-c
+Date:   2026-11-30 21:43:13 -0600
+
+Add a full screen mode to the sky map and widen the header on desktop
+
+The Full screen button (or the F key) makes the map cover the window, using
+the browser's Fullscreen API where it exists and a fixed overlay everywhere
+else. Escape or the button leaves it, and choosing Play or Learn leaves it
+first. Three checks added to the map tests.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit f3a6f2057c3c2fc92d40daa2ef90584652474439
+Author: anna-s-c
+Date:   2026-11-30 22:17:53 -0600
+
+Let the desktop sky map fill the window with the text laid over it
+
+The map takes the full height under the header; the heading, buttons,
+legend and compass sit on top of it over a soft fade. On wide windows the
+default view looks a little higher to show less empty ground.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit bc18dd50e279fffec0d8acc480b6eafa27d412f1
+Author: anna-s-c
+Date:   2026-11-30 22:24:07 -0600
+
+Let the desktop constellation list fill the window width
+
+The cards flow into as many columns as fit instead of two in a narrow column.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit eccb2bc4df8e34e78dfb540473af19424bcb029f
+Author: anna-s-c
+Date:   2026-11-30 22:33:13 -0600
+
+Turn the explorer into a plain constellation explorer
+
+The sky form asks only for place, date, and time: no memory title and no
+mood. The wallpaper button and screen are removed from the explorer (the
+wallpaper code stays in the repo, unused), and the front page card no longer
+mentions wallpapers. Tests updated to match.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit be4437a487157ab63e478f4edd8eb37498261fb9
+Author: anna-s-c
+Date:   2026-11-30 22:39:09 -0600
+
+Make the front page a single orbit-style Enter button
+
+The old three-card page moves to hub.html (unlinked). The new front page
+is a wordmark and one round Enter button into the constellation explorer.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 52047db3ec39d95413e5147407e33a6f33a9f918
+Author: anna-s-c
+Date:   2026-11-30 22:43:48 -0600
+
+Close the place list and fill the Place field when a place is chosen
+
+Choosing a result writes its full name into the field, closes the list, and
+moves focus to the date. Searching again with that name looks up just the
+city name. Two checks added.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit a68c1c2237f11345fc42e6d2c8cf2ee216235d51
+Author: anna-s-c
+Date:   2026-11-30 22:59:52 -0600
+
+Connect Play and Learn through a shared discovered goal
+
+Winning a playable constellation turns its line gold, opening Learn adds a
+check, and having both makes it discovered and glowing. Constellations that
+cannot be played are discovered by learning about them. The count line, map
+sheet, list cards, and legend show the marks. Tests cover each state.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 06efb1cb36f71947dc0c36d9dd20de9b0594817c
+Author: anna-s-c
+Date:   2026-12-06 17:28:53 -0600
+
+Make all 88 constellations playable on a landscape desktop board
+
+Board is now 800x600. Star size is set per level from its closest pair,
+and stars smaller than the ball are pass-through so dense clusters
+(Hydra, Orion) cannot shield each other. Star cap removed; 2-star
+constellations allowed. Tests updated to the new board and rules.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 60ed520b246869bb448a874d49f8d00f8bc8d132
+Author: anna-s-c
+Date:   2026-12-06 17:36:46 -0600
+
+Enlarge the constellation fitting box so dense constellations fill more of the board
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 38d40de6321b8821c1fd1ed616d26bdfa776c007
+Author: anna-s-c
+Date:   2026-12-06 17:41:52 -0600
+
+Remove the bounce limit: a launch ends only at the floor
+
+A 20-second safety timeout remains. Contact resolution now repeats up to
+4 passes per step so long shots cannot sink into tight gaps.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 029875ee8be2dd931383dc60e5370b95113ac1c0
+Author: anna-s-c
+Date:   2026-12-06 17:47:48 -0600
+
+Rename the project from Inner Orbit to Outer Orbit
+
+Visible titles, headings, the download filename, and tests are renamed.
+pitch.md, plan.md, and milestone-phase2.md keep the old name as history.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 15195cf4728dcba0e0be597f2861a95d3aea0a6a
+Author: anna-s-c
+Date:   2026-12-06 17:56:42 -0600
+
+Let every constellation be played, whether fully or partly above the horizon
+
+The explorer now has two groups by visibility, both with Play and Learn.
+Discovery needs both playing and learning for every constellation. The
+learn-only group, its notes, and the map's learn-only legend are removed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 1e52eaae99e3bdd027781a7c28b740aaa3559ab0
+Author: anna-s-c
+Date:   2026-12-06 18:18:47 -0600
+
+Add a star chart to each Learn page, with tap-a-star facts
+
+The chart is drawn from the same layout as the game level. Each star is
+a button showing its name, brightness, and rank in the pattern. Resting
+labels never overlap. Data comes from tools/make-figure-stars.py.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 1c309efdf9fb5173968848f2378d599e1b5dd864
+Author: anna-s-c
+Date:   2026-12-06 18:26:53 -0600
+
+Lay out the Learn page in two columns so it fits without scrolling
+
+Facts on the left, star chart on the right. The chart scales with the
+window height, and the credits line is compacted on this page.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit f4acf0081e65a770cc9915fe2bc067f26daa5c4b
+Author: anna-s-c
+Date:   2026-12-06 18:41:06 -0600
+
+Add an Around it tab to Learn: neighbours, where and when, named stars, other names
+
+Neighbours come from the catalog borders and open that constellation's
+Learn page. The genitive form and line count are no longer shown. The
+page still fits on one screen.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
+commit 21786da758432b0f29ad6259c038f51175a68769
+Author: anna-s-c
+Date:   2026-12-06 18:46:51 -0600
+
+Add a back button to the constellation you came from via a neighbour
+
+Learn keeps a trail of constellations opened through neighbour buttons.
+A small pill names the previous one and retraces the trail step by step.
+The trail is stored in history state so the browser Back button agrees.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+
+------------------------------------------------------------
