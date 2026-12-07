@@ -55,6 +55,8 @@ const skyById = new Map(); // id → the sky entry for this memory
 let catalog = null;
 let figureStars = null; // data for the Learn page star chart; the page works without it
 let adjacency = null; // id → neighbouring ids, for the Around it tab; the page works without it
+let learnTrail = []; // constellations already visited on the way to this Learn page, oldest first
+let currentLearnId = null; // the constellation the Learn page is showing
 let starFacts = null;
 let current = null; // the view now showing
 let gameHandle = null;
@@ -74,7 +76,7 @@ function assess(id) {
 
 /* ---------- Showing a view ---------- */
 
-function show(view, id = null, { push = true } = {}) {
+function show(view, id = null, { push = true, trail } = {}) {
   if (view !== "memory" && !session.memory) view = "memory";
   if ((view === "learn" || view === "play") && !(id && catalog.info.has(id))) view = "explore";
   if (view === "play") {
@@ -90,8 +92,12 @@ function show(view, id = null, { push = true } = {}) {
   current = view;
   document.title = TITLES[view];
 
+  // The constellations opened one after another through neighbour buttons. Learn offers a way back along
+  // this trail; any other way of arriving (a card, the map, leaving Learn) starts a fresh one.
+  learnTrail = view === "learn" ? [...(trail ?? [])] : [];
+
   if (push && !(history.state && history.state.view === view && history.state.id === id)) {
-    history.pushState({ view, id }, "");
+    history.pushState({ view, id, trail: learnTrail }, ""); // kept in the history so the browser's Back button agrees
   }
 
   window.scrollTo(0, 0); // before focusing, so a restored focus can scroll its own card into view
@@ -299,6 +305,16 @@ function renderLearn(id) {
   renderAround(id, chartModel);
   selectLearnTab("facts"); // every constellation opens on the Facts tab
 
+  // After following a neighbour, a small button leads back to the constellation we came from.
+  currentLearnId = id;
+  const cameFrom = learnTrail[learnTrail.length - 1];
+  $("#learn-back-trail").hidden = !cameFrom;
+  if (cameFrom) {
+    const previousName = names(cameFrom).english;
+    $("#learn-back-trail").textContent = `← Back to ${previousName}`;
+    $("#learn-back-trail").setAttribute("aria-label", `Back to ${previousName}, the constellation you were learning about`);
+  }
+
   const canPlay = assess(id).playable;
   $("#learn-play").hidden = !canPlay;
   $("#learn-play").dataset.id = id;
@@ -338,7 +354,12 @@ $("#learn-around").addEventListener("click", (event) => {
   const chip = event.target.closest(".neighbour-chip");
   if (!chip) return;
   returnTo = { id: chip.dataset.id, action: "learn" };
-  show("learn", chip.dataset.id);
+  show("learn", chip.dataset.id, { trail: [...learnTrail, currentLearnId] });
+});
+
+$("#learn-back-trail").addEventListener("click", () => {
+  const previous = learnTrail[learnTrail.length - 1];
+  if (previous) show("learn", previous, { trail: learnTrail.slice(0, -1) });
 });
 
 // Facts / Around it tabs: click or arrow keys switch; only the selected tab is in the Tab order.
@@ -439,7 +460,7 @@ async function startExploring(memory) {
 
 window.addEventListener("popstate", (event) => {
   const state = event.state || { view: "memory", id: null };
-  show(state.view, state.id, { push: false });
+  show(state.view, state.id, { push: false, trail: state.trail });
 });
 
 async function start() {

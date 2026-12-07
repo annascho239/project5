@@ -277,6 +277,28 @@
       record("choosing a neighbour opens its Learn screen on the Facts tab, with its own chart",
         shown().join() === "learn" && /^Perseus/.test(text("#learn-heading")) && $("#tab-facts").getAttribute("aria-selected") === "true" && !$("#learn-facts").hidden && $("#learn-around").hidden && $$("#learn-chart .chart-star").length > 0,
         `${text("#learn-heading")}, ${$$("#learn-chart .chart-star").length} stars`);
+
+      // The small back button after following a neighbour
+      const trailButton = () => $("#learn-back-trail");
+      const trailShown = () => !trailButton().hidden;
+      const headingIs = (name) => new RegExp(`^${name}`).test(text("#learn-heading"));
+      record("after following a neighbour, a small button names the constellation we came from",
+        trailShown() && trailButton().textContent === "← Back to Cassiopeia" && /Cassiopeia/.test(trailButton().getAttribute("aria-label")), trailButton().textContent);
+      $("#tab-around").click();
+      $$("#learn-around .neighbour-chip").find((b) => b.textContent === "Andromeda").click();
+      record("a second hop keeps the trail: the button now names Perseus",
+        headingIs("Andromeda") && trailShown() && trailButton().textContent === "← Back to Perseus", `${text("#learn-heading")}: ${trailButton().textContent}`);
+      trailButton().click();
+      const backAtPerseus = headingIs("Perseus") && trailShown() && trailButton().textContent === "← Back to Cassiopeia" && $("#tab-facts").getAttribute("aria-selected") === "true";
+      trailButton().click();
+      record("the back button retraces the trail one step at a time, to Perseus and then to Cassiopeia, where it disappears",
+        backAtPerseus && headingIs("Cassiopeia") && !trailShown() && doc.activeElement.id === "learn-heading", `${text("#learn-heading")}; button shown: ${trailShown()}`);
+      $("#tab-around").click();
+      $$("#learn-around .neighbour-chip").find((b) => b.textContent === "Perseus").click();
+      win.history.back();
+      await sleep(150);
+      record("the browser's Back button agrees: it returns to Cassiopeia with no back button, as it was before the hop",
+        shown().join() === "learn" && headingIs("Cassiopeia") && !trailShown(), `${text("#learn-heading")}; button shown: ${trailShown()}`);
       $("#learn-back-top").click();
       record("a constellation that has only been learned about says to play it, and is not yet counted as discovered",
         /✓ Learned about\. Play it to discover it\./.test(cardFor("Cas", "play").closest(".constellation-card").textContent) && text("#explore-counts").startsWith(`0 of ${totalInSky} discovered.`), text("#explore-counts").slice(0, 40));
