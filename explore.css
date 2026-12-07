@@ -848,3 +848,114 @@ body.sky-full {
     width: min(100% - 3rem, 110rem);
   }
 }
+
+/* ---------- Learn: the star chart ---------- */
+
+.learn-chart {
+  max-width: 46rem;
+  margin-block: 1rem 1.25rem;
+}
+
+.learn-chart[hidden] {
+  display: none;
+}
+
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: radial-gradient(circle at 50% 40%, #12154a, #060719 75%);
+}
+
+.chart-links line {
+  stroke: rgba(198, 188, 255, 0.5);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.chart-star {
+  cursor: pointer;
+  outline: none; /* the ring below is the focus indicator */
+}
+
+.chart-hit {
+  fill: transparent;
+}
+
+.chart-glow {
+  fill: rgba(156, 140, 255, 0.2);
+}
+
+.chart-dot {
+  fill: var(--ink);
+}
+
+.chart-ring {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 2;
+  opacity: 0;
+}
+
+.chart-star:hover .chart-glow {
+  fill: rgba(156, 140, 255, 0.4);
+}
+
+.chart-star:focus-visible .chart-ring {
+  stroke: var(--focus);
+  opacity: 1;
+}
+
+.chart-star.is-selected .chart-ring {
+  stroke: var(--coral);
+  opacity: 1;
+}
+
+.chart-star.is-selected .chart-dot {
+  fill: #ffd9d4;
+}
+
+/* Names show for the brightest few stars; any star shows its label when hovered, focused, or chosen. */
+.chart-label {
+  fill: var(--violet-bright);
+  font: 600 13px ui-sans-serif, -apple-system, "Segoe UI", sans-serif;
+  paint-order: stroke;
+  stroke: #060719;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chart-label[data-rest="true"],
+.chart-star:hover .chart-label,
+.chart-star:focus-visible .chart-label,
+.chart-star.is-selected .chart-label {
+  opacity: 1;
+}
+
+.chart-info {
+  min-height: 6.5rem; /* the card keeps its size so choosing a star does not move the page */
+  margin-top: 0.6rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--panel);
+}
+
+.chart-info h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.05rem;
+}
+
+.chart-info p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.chart-info .chart-hint {
+  color: var(--faint);
+}

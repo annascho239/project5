@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Learn page star chart checks</title>
+  <link rel="stylesheet" href="../game.css">
+  <link rel="stylesheet" href="../explore.css">
+  <style>
+    body { margin: 1rem; font: 14px/1.5 ui-sans-serif, system-ui, sans-serif; background: #111; color: #eee; }
+    li[data-pass="false"] { color: #ff8a8a; }
+    li[data-pass="true"] { color: #8fe3b5; }
+    pre { white-space: pre-wrap; color: #bbb; }
+    #stage { width: 46rem; margin: 1rem 0; }
+  </style>
+</head>
+<body>
+  <h1 id="summary">Running…</h1>
+  <ul id="checks"></ul>
+  <pre id="report"></pre>
+  <div id="stage"></div>
+
+  <script type="module">
+    import { BOARD, buildLevel, loadCatalog } from "../game-levels.js";
+    import { CHART, brightnessWord, buildChartModel, loadFigureStars, radiusFor, starInfo } from "../learn-chart.js";
+    import { mountLearnChart } from "../learn-chart-view.js";
+    import { loadStarFacts } from "../learn-facts.js";
+
+    const checks = document.getElementById("checks");
+    let allPassed = true;
+    function record(label, passed, detail) {
+      allPassed = allPassed && passed;
+      const item = document.createElement("li");
+      item.dataset.pass = String(passed);
+      item.textContent = (passed ? "PASS — " : "FAIL — ") + label + (detail ? ": " + detail : "");
+      checks.appendChild(item);
+    }
+    const report = [];
+
+    try {
+      const catalog = await loadCatalog("../vendor/d3-celestial/data/");
+      const figureStars = await loadFigureStars("../data/figure-stars.json");
+      const starFacts = await loadStarFacts("../data/constellation-stars.json");
+      const ids = [...catalog.lines.keys()];
+      const models = new Map(ids.map((id) => [id, buildChartModel(id, catalog, figureStars)]));
+
+      record("every constellation in the catalog has chart data and builds a model", figureStars.size === ids.length && models.size === ids.length, `${figureStars.size} data sets, ${models.size} models`);
+
+      // The chart and the game level come from one layout, so they agree.
+      const mismatches = ids.filter((id) => {
+        const level = buildLevel({ id, bumpers: 0 }, catalog);
+        const model = models.get(id);
+        return level.stars.length !== model.stars.length || JSON.stringify(level.links) !== JSON.stringify(model.links);
+      });
+      record("each chart has the same stars and links as that constellation's game level", mismatches.length === 0, mismatches.join(", ") || `${ids.length} identical`);
+
+      const R = CHART.region;
+      const outside = ids.filter((id) => models.get(id).stars.some((s) => !(s.x >= R.left - 0.01 && s.x <= R.right + 0.01 && s.y >= R.top - 0.01 && s.y <= R.bottom + 0.01)
+        || s.radius < CHART.minRadius || s.radius > CHART.maxRadius));
+      record("every star sits inside the chart's fitting region with a dot size in range", outside.length === 0, outside.join(", ") || "all inside");
+
+      // Joining: nearly every star found its catalog row (the data file records one genuine miss).
+      const unmatched = ids.flatMap((id) => models.get(id).stars.filter((s) => s.magnitude == null).map(() => id));
+      record("every star found its catalog row except the one known miss", unmatched.length === 1, `unmatched in: ${unmatched.join(", ")}`);
+
+      // Brightest star agrees with the independently derived constellation facts.
+      const brightestWrong = ids.filter((id) => {
+        const expected = starFacts.get(id).brightest;
+        const model = models.get(id);
+        if (!expected) return model.brightestIndex !== null;
+        const star = model.stars[model.brightestIndex];
+        return !star || star.magnitude !== expected.magnitude || (expected.name && star.name !== expected.name);
+      });
+      record("the brightest star in each chart matches the facts module's brightest star (magnitude and name)", brightestWrong.length === 0, brightestWrong.join(", ") || "all agree");
+
+      const rankWrong = ids.filter((id) => {
+        const stars = models.get(id).stars.filter((s) => s.magnitude != null);
+        return stars.some((s) => s.rank !== 1 + stars.filter((o) => o.magnitude < s.magnitude).length) || (stars.length && !stars.some((s) => s.rank === 1));
+      });
+      record("brightness ranks are consistent: rank 1 exists and equals 1 + the number of brighter stars", rankWrong.length === 0, rankWrong.join(", ") || "all consistent");
+
+      const labelWrong = ids.filter((id) => {
+        const shown = models.get(id).stars.filter((s) => s.showLabel);
+        return shown.length > CHART.maxLabels || shown.some((s) => !s.hasName);
+      });
+      record(`at most ${CHART.maxLabels} stars are labelled at rest, and only named ones`, labelWrong.length === 0, labelWrong.join(", ") || "ok");
+
+      const labelOverlap = ids.filter((id) => {
+        const shown = models.get(id).stars.filter((s) => s.showLabel).map((s) => s.labelBox);
+        return shown.some((a, i) => shown.some((b, j) => i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+      });
+      record("resting labels never overlap one another", labelOverlap.length === 0, labelOverlap.join(", ") || "none overlap");
+
+      const infoWrong = ids.filter((id) => {
+        const model = models.get(id);
+        return model.stars.some((_, i) => { const info = starInfo(model, i); return !info.title || info.lines.length === 0 || info.lines.some((l) => !l || /undefined|null|NaN/.test(l)); })
+          || !model.description.includes(String(model.total)) || /undefined|null|NaN/.test(model.description);
+      });
+      record("every star has a readable info card and every chart a clean text description", infoWrong.length === 0, infoWrong.join(", ") || "all readable");
+
+      record("dot size grows with brightness and brightness words step through the scale",
+        radiusFor(-1.4) >= radiusFor(1) && radiusFor(1) > radiusFor(4) && radiusFor(7) === CHART.minRadius && radiusFor(null) === CHART.minRadius &&
+        /brightest stars in the whole sky/.test(brightnessWord(0)) && brightnessWord(2.5) === "bright" && /dark place/.test(brightnessWord(4)) && /very dark sky/.test(brightnessWord(5.5)),
+        `Sirius ${radiusFor(-1.46)}, mag 4 ${radiusFor(4)}, mag 6 ${radiusFor(6)}`);
+
+      // ----- The view -----
+      const stage = document.getElementById("stage");
+      const orion = models.get("Ori");
+      const handle = mountLearnChart(stage, orion);
+      const svg = stage.querySelector("svg");
+      const nodes = [...stage.querySelectorAll(".chart-star")];
+      const info = stage.querySelector(".chart-info");
+      record("the chart draws one button per star and one line per link, with a text description",
+        nodes.length === orion.stars.length && svg.querySelectorAll(".chart-links line").length === orion.links.length && svg.getAttribute("aria-label") === orion.description && nodes.every((n) => n.getAttribute("role") === "button" && n.tabIndex === 0),
+        `${nodes.length} stars, ${svg.querySelectorAll(".chart-links line").length} lines`);
+      record("before a choice, the card tells you what to do", /Tap or press a star/.test(info.textContent) && info.getAttribute("aria-live") === "polite");
+
+      const rigel = orion.stars.find((s) => s.name === "Rigel");
+      nodes[rigel.index].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      record("choosing a star shows its name, brightness, and rank, and marks it pressed",
+        handle.selected() === rigel.index && /Rigel/.test(info.querySelector("h3").textContent) && /magnitude 0\.\d+/.test(info.textContent) && /brightest of the 23 stars/.test(info.textContent) &&
+        nodes[rigel.index].getAttribute("aria-pressed") === "true" && nodes.filter((n) => n.getAttribute("aria-pressed") === "true").length === 1,
+        info.textContent.replace(/\s+/g, " ").slice(0, 150));
+      nodes[rigel.index].dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      record("choosing the same star again clears it", handle.selected() === null && /Tap or press/.test(info.textContent));
+
+      const other = orion.stars.find((s) => s.name === "Betelgeuse");
+      nodes[other.index].dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      record("Enter chooses a star from the keyboard", handle.selected() === other.index && /Betelgeuse/.test(info.textContent));
+      svg.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      record("Escape clears the choice", handle.selected() === null);
+      nodes[other.index].dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+      svg.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      record("Space chooses a star, and a click on empty space clears it", handle.selected() === null);
+
+      // A constellation with no named stars still works.
+      const quiet = ids.find((id) => models.get(id).stars.every((s) => !s.hasName));
+      mountLearnChart(stage, models.get(quiet));
+      stage.querySelector(".chart-star").dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      record("a constellation with no named stars still offers a clear card for each star", /magnitude/.test(stage.querySelector(".chart-info").textContent) && stage.querySelector(".chart-info h3").textContent.length > 0, `${quiet}: "${stage.querySelector(".chart-info h3").textContent}"`);
+
+      mountLearnChart(stage, models.get("Cas"));
+      const noNamed = ids.filter((id) => models.get(id).stars.every((s) => !s.hasName)).length;
+      report.push(`${ids.length} constellations; ${noNamed} have no named stars; Orion labels at rest: ` + orion.stars.filter((s) => s.showLabel).map((s) => s.name).join(", "));
+      report.push("Orion description: " + orion.description);
+    } catch (error) {
+      record("test run completed", false, error && error.stack ? error.stack : String(error));
+    }
+    document.getElementById("report").textContent = report.join("\n");
+    document.getElementById("summary").textContent = "DONE " + (allPassed ? "PASS" : "FAIL");
+  </script>
+</body>
+</html>

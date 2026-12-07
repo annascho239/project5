@@ -6,6 +6,8 @@ import { loadCatalog } from "./game-levels.js";
 import { mountGame } from "./game-view.js";
 import { buildPlayableLevel, quickAssess } from "./game-pool.js";
 import { learnRows, loadStarFacts } from "./learn-facts.js";
+import { buildChartModel, loadFigureStars } from "./learn-chart.js";
+import { mountLearnChart } from "./learn-chart-view.js";
 import { describeMoment } from "./memory.js";
 import { mountMemoryForm } from "./memory-form.js";
 import { mountSkyMap } from "./sky-map.js";
@@ -50,6 +52,7 @@ let starTable = null; // rows of [hip, right ascension, declination, magnitude],
 let skyMap = null;
 const skyById = new Map(); // id → the sky entry for this memory
 let catalog = null;
+let figureStars = null; // data for the Learn page star chart; the page works without it
 let starFacts = null;
 let current = null; // the view now showing
 let gameHandle = null;
@@ -286,6 +289,10 @@ function renderLearn(id) {
       return [term, detail];
     }),
   );
+  // The star chart is an extra: if its data could not be loaded, the facts still show without it.
+  $("#learn-chart").hidden = !figureStars;
+  if (figureStars) mountLearnChart($("#learn-chart"), buildChartModel(id, catalog, figureStars));
+
   const canPlay = assess(id).playable;
   $("#learn-play").hidden = !canPlay;
   $("#learn-play").dataset.id = id;
@@ -375,6 +382,11 @@ async function start() {
     loadStatus.textContent = "The constellation data could not be loaded. Reload the page to try again.";
     loadStatus.dataset.tone = "error";
     return;
+  }
+  try {
+    figureStars = await loadFigureStars();
+  } catch {
+    figureStars = null;
   }
   loadStatus.hidden = true;
   memoryForm = mountMemoryForm(views.memory, { onExplore: startExploring });

@@ -161,6 +161,14 @@ export function starRadiusFor(stars) {
   return Math.max(BOARD.minStarRadius, Math.min(BOARD.starRadius, fits));
 }
 
+// The flat picture of a constellation: its distinct stars as catalog [ra, dec] points (`points`, one per
+// star, in a fixed order), the same stars fitted into `region` (`stars`, same order), and the links between
+// them as index pairs. The game board and the Learn page's star chart both use this, so they always agree.
+export function layoutFigure(polylines, region) {
+  const { ordered, links } = starsAndLinks(polylines);
+  return { points: ordered, stars: fitToRegion(projectToSky(ordered), region), links };
+}
+
 // Bumper pegs are invented, not astronomical: they keep the ball moving. They are placed
 // deterministically and never crowd a star, a wall, or each other.
 function placeBumpers(stars, count, seedText) {
@@ -185,8 +193,7 @@ export function buildLevel(spec, catalog) {
   const properties = catalog.info.get(spec.id);
   if (!polylines || !properties) throw new Error(`Unknown constellation "${spec.id}".`);
 
-  const { ordered, links } = starsAndLinks(polylines);
-  const stars = fitToRegion(projectToSky(ordered), BOARD.region);
+  const { stars, links } = layoutFigure(polylines, BOARD.region);
   const starRadius = round2(starRadiusFor(stars));
   const bumpers = placeBumpers(stars, spec.bumpers, spec.id);
 
