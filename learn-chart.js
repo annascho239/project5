@@ -141,7 +141,7 @@ export function starInfo(model, index) {
   if (star.magnitude == null) {
     lines.push("The catalog has no brightness for this star.");
   } else {
-    lines.push(`Brightness: magnitude ${star.magnitude} (${brightnessWord(star.magnitude)}). Smaller numbers are brighter.`);
+    lines.push(`Brightness: magnitude ${star.magnitude} (${brightnessWord(star.magnitude)}).`);
     const ranked = model.stars.filter((other) => other.magnitude != null).length;
     if (ranked > 1) {
       lines.push(star.rank === 1 && !star.tied

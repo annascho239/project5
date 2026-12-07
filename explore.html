@@ -38,19 +38,25 @@
         <div id="explore-groups" hidden></div>
       </section>
 
-      <section id="view-learn" class="view" aria-labelledby="learn-heading" hidden>
+      <section id="view-learn" class="view view-learn" aria-labelledby="learn-heading" hidden>
         <nav class="top-nav" aria-label="Learn"><button type="button" class="link-button" id="learn-back-top">← Back to constellations</button></nav>
-        <h2 id="learn-heading" tabindex="-1"></h2>
-        <p id="learn-lede" class="lede"></p>
-        <div id="learn-chart" class="learn-chart"></div>
-        <dl id="learn-facts" class="facts facts-wide"></dl>
-        <p class="learn-note">
-          Magnitude is how bright a star looks: smaller numbers are brighter, and the brightest stars have negative numbers.
-          The lines are the usual connect-the-dots figure for each constellation, not an official shape.
-        </p>
-        <div class="view-actions">
-          <button id="learn-play" class="button button-primary" type="button">Play this constellation</button>
-          <button id="learn-back" class="button" type="button">Back to constellations</button>
+        <div class="learn-layout">
+          <div class="learn-text">
+            <h2 id="learn-heading" tabindex="-1"></h2>
+            <p id="learn-lede" class="lede"></p>
+            <dl id="learn-facts" class="facts facts-wide"></dl>
+            <div class="view-actions">
+              <button id="learn-play" class="button button-primary" type="button">Play this constellation</button>
+              <button id="learn-back" class="button" type="button">Back to constellations</button>
+            </div>
+          </div>
+          <div class="learn-visual">
+            <div id="learn-chart" class="learn-chart"></div>
+            <p class="learn-note">
+              Magnitude is how bright a star looks: smaller numbers are brighter, and the brightest stars have negative numbers.
+              The lines are the usual connect-the-dots figure for each constellation, not an official shape.
+            </p>
+          </div>
         </div>
       </section>
 

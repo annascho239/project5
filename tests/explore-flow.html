@@ -248,9 +248,9 @@
       record("Learn shows Orion with focus on its heading, and exactly the rows the facts module computes for this sky",
         shown().join() === "learn" && doc.activeElement.id === "learn-heading" && /^Orion/.test(text("#learn-heading")) && JSON.stringify(shownRows) === JSON.stringify(orion), `${shownRows.length} rows; ${shownRows.find((r) => r[0] === "Brightest star in the pattern")?.[1]}`);
       const chartStars = $$("#learn-chart .chart-star");
-      record("Learn shows Orion's star chart above the facts, one button per star, and choosing Rigel shows its card",
+      record("Learn shows Orion's star chart in its own block beside the facts, one button per star, and choosing Rigel shows its card",
         !$("#learn-chart").hidden && chartStars.length === 23 && $$("#learn-chart .chart-links line").length === 24 &&
-        ($("#learn-chart").compareDocumentPosition($("#learn-facts")) & win.Node.DOCUMENT_POSITION_FOLLOWING) !== 0 &&
+        $("#learn-chart").closest(".learn-visual")?.parentElement === $("#learn-facts").closest(".learn-text")?.parentElement && $("#learn-chart").closest(".learn-visual") !== $("#learn-facts").closest(".learn-text") &&
         (() => { const rigel = chartStars.find((n) => /^Rigel/.test(n.getAttribute("aria-label"))); rigel.dispatchEvent(new win.MouseEvent("click", { bubbles: true })); return /Rigel/.test(text("#learn-chart .chart-info")) && rigel.getAttribute("aria-pressed") === "true"; })(),
         `${chartStars.length} stars`);
       record("Orion can be played from Learn, and the magnitude note and credits are shown",!$("#learn-play").hidden && /smaller numbers are brighter/.test(text(".learn-note")) && /vendor\/THIRD_PARTY\.md/.test($(".site-footer a[href$='THIRD_PARTY.md']").getAttribute("href")));

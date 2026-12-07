@@ -959,3 +959,83 @@ body.sky-full {
 .chart-info .chart-hint {
   color: var(--faint);
 }
+
+/* ---------- Learn: text on the left, chart on the right (wide screens) ---------- */
+
+/* Below this width the two blocks simply stack: the text, then the chart. */
+.learn-visual .learn-note {
+  max-width: none;
+}
+
+@media (min-width: 64rem) {
+  .view.view-learn {
+    width: min(100% - 3rem, 78rem);
+    padding-block: 0.5rem 1rem;
+  }
+
+  .learn-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  /* The chart is as wide as the window's height allows (about 27.5rem of the height goes to the header,
+     the facts-card, the note, and the footer), so the whole page fits without scrolling on a laptop. */
+  .learn-visual {
+    width: min(100%, calc((100dvh - 27.5rem) * 1.6));
+    min-width: 26rem;
+    justify-self: center;
+  }
+
+  .view-learn h2 {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  }
+
+  .view-learn .lede {
+    margin-bottom: 0.7rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .view-learn .facts-wide {
+    max-width: none;
+    margin-bottom: 0;
+    padding: 0.55rem 0.9rem 0.65rem;
+    gap: 0.4rem 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  .view-learn .facts-wide {
+    grid-template-columns: minmax(7rem, 9.5rem) minmax(0, 1fr); /* narrower labels leave room for values */
+  }
+
+  .view-learn .facts-wide dt {
+    font-size: 0.74rem;
+  }
+
+  .view-learn .view-actions {
+    flex-wrap: nowrap;
+    margin: 0.8rem 0 0;
+  }
+
+  .view-learn .view-actions .button {
+    padding-inline: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .view-learn .learn-chart {
+    margin-block: 0 0.6rem;
+    max-width: none;
+  }
+}
+
+/* On the Learn page the credits line spreads across the wider page, so it takes two lines, not three. */
+@media (min-width: 64rem) {
+  body:has(#view-learn:not([hidden])) .site-footer {
+    width: min(100% - 3rem, 78rem);
+    padding-block: 0.6rem 0.8rem;
+    font-size: 0.72rem;
+  }
+}
