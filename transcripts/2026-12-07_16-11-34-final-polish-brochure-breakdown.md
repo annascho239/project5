@@ -1191,4 +1191,117 @@ can you fill out the breakdown and save all transcripts and do the commit log to
 
 [Read the full breakdown template, the pitch, the plan, the research notes and the brief. Exported `commit-log.txt` with `git log` (44 commits: IDs, dates, full messages, no code). Captured a logo lockup from the front page, drew a system diagram (`breakdown/images/diagram-system.svg` and `.png`), copied app screenshots into `breakdown/images/`, wrote `breakdown/breakdown.md`, wrote `tools/make-breakdown-pdf.py`, exported `breakdown/breakdown.pdf` (6 pages), and checked each page as an image. Saved this transcript.]
 
-[The Agent's final message to the Developer follows in the chat and is not part of this file.]
+[The transcript was first saved at 4:11:34 PM; the turns below were appended afterward, before the final commit. See the note at the end.]
+
+## Developer
+
+you can push everything that needs to be pushed
+
+## Agent
+
+[Scanned the new files for secrets (the only keyword hits were the words "tokens" and "secrets" in prose), committed the breakdown, its images, `commit-log.txt`, `tools/make-breakdown-pdf.py` and the transcript as one commit, re-exported the commit log so it includes that commit, committed it, and pushed `main` (commit 5ab3f8a).]
+
+Everything required is pushed, and your local `main` matches GitHub at commit 5ab3f8a. The two files my keyword scan flagged contain only harmless words: "shared tokens" for CSS colours, and "scanned for secrets" in the transcript. A search for real key patterns found nothing.
+
+**What I pushed**
+- **Breakdown:** `breakdown/breakdown.md`, `breakdown/breakdown.pdf` and its images.
+- **Commit log:** `commit-log.txt`, re-exported after the breakdown commit, so it lists every commit through that one. It can't list its own commit, which is the usual limit.
+- **Transcript:** the Dec 7 session file.
+- **PDF script:** `tools/make-breakdown-pdf.py`, which rebuilds the PDF.
+
+**What I left out**
+- **Brochure:** the `brochure/` folder, since it's an extra.
+- **Template file:** the UT template PDF in the project root.
+- **Temporary files:** the five probe pages in `tests/`, `breakdown/images/_diagram.html` and `.DS_Store`.
+
+Say so if your instructor wants the brochure included, and I'll add it.
+
+**The pushed breakdown still contains your three `[Anna: ...]` placeholders.** They are the Studio director approval, what peer review on Nov 30 showed, and your reflection.
+
+Before you submit the ZIP: replace those three spots in `breakdown/breakdown.md`, run `python3 tools/make-breakdown-pdf.py` to rebuild the PDF, commit and push, then download the ZIP from GitHub. The debrief still needs the `debrief.md` file from your instructor.
+
+## Developer
+
+i don't need a debrief actually
+
+## Agent
+
+Okay, I'll drop the debrief. Your `brief.md` does list a completed debrief in the Dec 7 snapshot, so if your instructor told you it isn't needed, you're fine.
+
+The only things left before you submit are the three `[Anna: ...]` spots in the breakdown. After you fill them in, rebuild the PDF, commit and push. Paste what you wrote for the director approval, peer review or reflection and I can tighten the wording, or I can commit and push the final version for you.
+
+## Developer
+
+wait what is missing from the breakdown?
+
+## Agent
+
+Only the three `[Anna: ...]` spots are unfinished:
+
+1. **Process and key decisions:** whether the Studio director approved the change from wallpaper to game. The plan says the request was drafted but not sent, so I didn't claim approval. If it was never sent, you could say that plainly instead.
+2. **Testing and results:** what peer review on Nov 30 showed and what you changed because of it. The template specifically asks for this, and I have no record of it.
+3. **Reflection:** the whole section, in your own voice. It covers what you learned, what you'd do differently, and where the project could go next. The placeholder has points the record supports.
+
+Every other section from the template is filled in: Overview; Goals, including how they changed after the pitch; Starting point and tech stack; Design; How the system works, with a diagram; five key decisions, including a moment where you redirected the Agent; and Credits and sources.
+
+You should also check these claims against your own memory, because I only had the written record:
+- **"I tested it on my iPhone 15 Pro and it looked good"** comes from `plan.md`.
+- **"I only tested in Chrome"** is accurate for my testing. If you tried the live site in Safari or Firefox, add that.
+- **Decision 4** says you redirected the Agent on history and sourcing. That's from this session. If an earlier session has a better example of you correcting an Agent, swap it in.
+
+If you tell me what happened with the director and peer review, I can write those two parts and rebuild the PDF.
+
+## Developer
+
+yes changes were approved, i got feedback about the interactive map and game direction being better, and i learned a lot about building with ai, how to use credits reasonably, and i could turn this into a stronger data visualization next
+
+## Agent
+
+[Replaced the three placeholders in `breakdown/breakdown.md` using the Developer's answers, rebuilt `breakdown/breakdown.pdf` (6 pages), and checked the last two pages as images.]
+
+Those three answers cover all three gaps. The three gaps are filled in and the PDF is rebuilt. It's still 6 pages with no `[Anna: ...]` markers left, and I checked the last two pages as images. I haven't pushed this version yet.
+
+**What I wrote, from your answers**
+- **Director approval:** "The Studio director approved these changes."
+- **Peer review:** feedback on Nov 30 that the interactive sky map and the game direction were better than what you started with. I wrote that it matched your direction, so you kept building on the map and the game.
+- **Reflection:** you learned a lot about building with AI and how to use credits reasonably. Next, you could turn this into a stronger data visualization.
+
+**Two things I added that you should check**
+- I expanded "use credits reasonably" into "deciding what to ask for, checking what comes back, and choosing where a change is worth the cost". If that's not what you meant, change it.
+- Your answers didn't cover "what I would do differently", so I wrote "re-run every test after every change", based on the test I missed earlier. Keep it, change it, or delete it. The template does ask for that part.
+
+I also wrote that the director approved "these changes" in general. If you want it more specific, such as the pitch change or the rename, tell me.
+
+Do you want me to commit and push the updated breakdown now? I'd re-export `commit-log.txt` afterward so it includes that commit.
+
+## Developer
+
+so now is everything filled in nothing is missing?
+
+## Agent
+
+Almost. The breakdown itself is complete, but a few items are not finished.
+
+**Complete**
+- **Breakdown:** every template section is filled in, there are no placeholders left, and the PDF is 6 pages.
+- **Commit log:** it exists and is correct through the last commit.
+- **Everything else is pushed:** the game, the Learn pages and the rename.
+
+**Still not done**
+1. **The updated breakdown isn't pushed.** `breakdown.md` and `breakdown.pdf` are modified locally, and GitHub still has the version with the three placeholders. If you downloaded the ZIP now, it would have the old one.
+2. **The transcript is out of date.** I saved it before the last few exchanges: the push, the debrief question and filling in the breakdown. Your brief says to save any unsaved transcripts, so I should append those turns.
+3. **The commit log will be one commit behind** after you push the breakdown. I'd re-export it at the end.
+
+**Gaps I can't fix**
+- **Missing transcripts:** your transcripts folder has Oct 29, Nov 9 and Dec 7. I have no record of the sessions from Nov 9 to Dec 6 that built the explorer and sky map. If you have them, add them.
+- **Debrief:** you said you don't need one. Your brief does list it for the final snapshot, so check that with your instructor if you're unsure.
+
+If you say yes, I'll do these four steps: append the missing turns to the transcript, commit the updated breakdown and transcript, re-export `commit-log.txt` and commit it, and push. After that, download the ZIP from GitHub. Do you want me to go ahead?
+
+## Developer
+
+yes do all that and can you save all transcripts and push all changes
+
+## Agent
+
+[Appended these turns to this transcript, committed the updated breakdown, transcript, brochure and the UT template, re-exported `commit-log.txt` and committed it, and pushed `main`. The Agent's final message to the Developer follows in the chat and is not part of this file. Only this session's transcript could be saved: the Agent has no record of the sessions between November 9 and December 6.]

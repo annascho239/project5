@@ -71,7 +71,7 @@ The project had three stages. In Phase 2 (Nov 2–9) I built the original wallpa
 4. **Learn pages use only data I already had (Dec 6).** The Agent proposed adding history and mythology for each constellation, sourced from outside. I redirected it: I did not want another source, only more useful data. Learn pages now show the star chart, neighbours from the border data, where and when to see the constellation, named stars, and names in other languages. I also cut a quiz, a "show it in my sky" button, and deep-sky objects, which the catalog cannot place reliably in a constellation.
 5. **Rename and desktop only (Dec 6).** As the project became an explorer, "Inner Orbit" no longer fit. I renamed it Outer Orbit and designed for desktop only, which let me use a wider board and a two-column Learn page.
 
-[Anna: if you had approval from the Studio director for the pitch change, add it here. The plan records the change request as drafted but not yet sent.]
+The Studio director approved these changes.
 
 ## Testing and results
 
@@ -79,13 +79,17 @@ I verified the project with browser test pages in the `tests/` folder, run in he
 
 The checks found real problems. After removing the bounce limit, a long shot sank slightly into a gap between a star and a peg, so I changed the physics to settle contacts in several passes. After making every constellation playable, an explorer test failed because it still assumed some were learn-only. That change had been pushed without that test being re-run; the Agent caught the failure on its next run and rewrote the test. Some tests still fail only in headless Chrome: two animation-timing checks, a resize check, and an older wallpaper-maker test. They fail the same way on the earlier code, so they are not from my changes.
 
-[Anna: add what peer review on Nov 30 showed and what you changed in response.]
+**Peer review.** At the Nov 30 peer review, I got feedback that the interactive sky map and the game direction were better than what I had started with. That matched the direction I had chosen, so I kept building on the map and the game.
 
 **Against my goals.** All 88 constellations are playable and learnable, the page shows the real sky for any place and time, and nothing a user types is stored or sent beyond the place search. The Learn page fits on one screen on a desktop. The pitch's stretch goals were all about the wallpaper maker and were not built after the change, although the game's "show results instantly" option serves the same need as reduced motion. Left unfinished: the quiz, "show it in my sky", written history for each constellation, and a phone layout. I only tested in Chrome.
 
 ## Reflection
 
-[Anna: write this in your own voice. Points the record supports: the biggest lesson was that putting rules in code instead of lists let me go from 48 playable constellations to 88 with one change; reversing the bounce limit was cheap for the same reason. What I would do differently: run every test after every change, and ask for peer feedback earlier. Where it could go next: the quiz and "show it in my sky" button, history and stories from a credited source, a phone layout, and a wallpaper that highlights the constellations you have discovered.]
+**What I learned.** I learned a lot about building with AI, including how to use credits reasonably: deciding what to ask for, checking what comes back, and choosing where a change is worth the cost. On the code side, the biggest lesson was that putting rules in code instead of in hand-kept lists let me go from 48 playable constellations to 88 with one change, and reversing the bounce limit was cheap for the same reason.
+
+**What I would do differently.** I would re-run every test after every change. A test I had not re-run caught a mistake late, after the change was already pushed.
+
+**Where it could go next.** I could turn this into a stronger data visualization, building on the real star data and the sky map. I could also finish what I cut: the quiz and the "show it in my sky" button.
 
 ## Credits and sources
 
